@@ -1,0 +1,285 @@
+#!/usr/bin/env node
+/**
+ * Deterministic LiteSpec scaffolder (self-contained inside both `core/` and installed skills).
+ *
+ * Usage:
+ *   node scaffold.mjs [targetDir] [--mode init|adopt] [--force]
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+function resolveAssetsDir() {
+  const candidates = [
+    path.resolve(__dirname, "assets"),
+    path.resolve(__dirname, "..", "assets"),
+  ];
+  for (const dir of candidates) {
+    if (fs.existsSync(path.join(dir, "check_context.mjs"))) {
+      return dir;
+    }
+  }
+  throw new Error(`Unable to locate LiteSpec assets directory relative to ${__dirname}`);
+}
+
+const DEFAULT_ROOT_FILES = new Set([
+  ".gitignore",
+  ".gitattributes",
+  ".editorconfig",
+  ".env",
+  ".env.local",
+  ".env.example",
+  ".nvmrc",
+  ".node-version",
+  ".python-version",
+  ".prettierrc",
+  ".prettierrc.json",
+  ".eslintrc.json",
+  "eslint.config.js",
+  "eslint.config.mjs",
+  "biome.json",
+  "AGENTS.md",
+  "CLAUDE.md",
+  "GLOSSARY.md",
+  "README.md",
+  "LICENSE",
+  "CHANGELOG.md",
+  "Makefile",
+  "Dockerfile",
+  "docker-compose.yml",
+  "docker-compose.yaml",
+  "package.json",
+  "package-lock.json",
+  "pnpm-lock.yaml",
+  "pnpm-workspace.yaml",
+  "yarn.lock",
+  "bun.lock",
+  "bun.lockb",
+  "tsconfig.json",
+  "jsconfig.json",
+  "vite.config.ts",
+  "vite.config.js",
+  "next.config.ts",
+  "next.config.mjs",
+  "next.config.js",
+  "pyproject.toml",
+  "uv.lock",
+  "poetry.lock",
+  "requirements.txt",
+  "Cargo.toml",
+  "Cargo.lock",
+  "go.mod",
+  "go.sum",
+  "pom.xml",
+  "build.gradle",
+  "build.gradle.kts",
+  "settings.gradle",
+  "CMakeLists.txt",
+]);
+
+const DEFAULT_ROOT_DIRS = new Set([
+  ".git",
+  ".github",
+  ".gitlab",
+  ".idea",
+  ".vscode",
+  ".venv",
+  ".agents",
+  ".pi",
+  ".claude",
+  ".cursor",
+  ".pytest_cache",
+  ".ruff_cache",
+  ".mypy_cache",
+  "node_modules",
+  "dist",
+  "build",
+  "out",
+  "target",
+  "coverage",
+  "bin",
+  "cmd",
+  "pkg",
+  "internal",
+  "src",
+  "lib",
+  "core",
+  "app",
+  "apps",
+  "packages",
+  "web",
+  "server",
+  "api",
+  "tests",
+  "test",
+  "__tests__",
+  "docs",
+  "scripts",
+  "tasks",
+  "scratch",
+  "config",
+  "configs",
+  "assets",
+  "public",
+  "templates",
+  "skills",
+  "data",
+  "logs",
+]);
+
+const TEMP_NAME_RE =
+  /^(?:demo|tmp|temp|debug|scratch|playground|test_tmp)[._-]|(?:_bak|_old|_tmp|\.tmp|\.bak)$/i;
+
+function writeIfAllowed(targetPath, content, force, report) {
+  if (fs.existsSync(targetPath) && !force) {
+    report.skipped.push(targetPath);
+    return;
+  }
+  fs.mkdirSync(path.dirname(targetPath), { recursive: true });
+  fs.writeFileSync(targetPath, content, "utf8");
+  report.created.push(targetPath);
+}
+
+function ensureScratchGitignore(targetRoot, report) {
+  const gitignorePath = path.join(targetRoot, ".gitignore");
+  const block = "\n# LiteSpec ephemeral scratchpad (throwaway demos, probes, debug outputs)\nscratch/\n";
+  if (!fs.existsSync(gitignorePath)) {
+    fs.writeFileSync(gitignorePath, block.trimStart(), "utf8");
+    report.created.push(gitignorePath);
+    return;
+  }
+  const existing = fs.readFileSync(gitignorePath, "utf8");
+  const hasScratch = existing
+    .replace(/\r\n/g, "\n")
+    .split("\n")
+    .some((line) => line.trim() === "scratch/" || line.trim() === "scratch");
+  if (!hasScratch) {
+    fs.writeFileSync(gitignorePath, `${existing.replace(/\s*$/, "")}\n${block}`, "utf8");
+    report.updated.push(gitignorePath);
+  }
+}
+
+function detectExtraRootEntries(targetRoot) {
+  const extraFiles = [];
+  const extraDirs = [];
+  if (!fs.existsSync(targetRoot)) return { extraFiles, extraDirs };
+
+  for (const entry of fs.readdirSync(targetRoot, { withFileTypes: true })) {
+    if (TEMP_NAME_RE.test(entry.name)) continue;
+    if (entry.isDirectory()) {
+      if (!DEFAULT_ROOT_DIRS.has(entry.name)) extraDirs.push(entry.name);
+    } else if (entry.isFile()) {
+      if (!DEFAULT_ROOT_FILES.has(entry.name)) extraFiles.push(entry.name);
+    }
+  }
+  extraFiles.sort();
+  extraDirs.sort();
+  return { extraFiles, extraDirs };
+}
+
+function renderCheckContext(rawScript, extraFiles, extraDirs) {
+  const formatList = (items) =>
+    items.length === 0 ? "" : `\n${items.map((x) => `  ${JSON.stringify(x)},`).join("\n")}\n`;
+  return rawScript
+    .replace("/* __EXTRA_ROOT_FILES__ */", formatList(extraFiles))
+    .replace("/* __EXTRA_ROOT_DIRS__ */", formatList(extraDirs));
+}
+
+export function runScaffold({ targetDir = ".", mode = "init", force = false } = {}) {
+  const targetRoot = path.resolve(targetDir);
+  const assetsDir = resolveAssetsDir();
+  fs.mkdirSync(targetRoot, { recursive: true });
+
+  const report = {
+    targetRoot,
+    mode,
+    created: [],
+    updated: [],
+    skipped: [],
+    extraFiles: [],
+    extraDirs: [],
+  };
+
+  if (mode === "adopt") {
+    const detected = detectExtraRootEntries(targetRoot);
+    report.extraFiles = detected.extraFiles;
+    report.extraDirs = detected.extraDirs;
+  }
+
+  const rawChecker = fs.readFileSync(path.join(assetsDir, "check_context.mjs"), "utf8");
+  const checkerContent = renderCheckContext(rawChecker, report.extraFiles, report.extraDirs);
+
+  writeIfAllowed(path.join(targetRoot, "scripts", "check_context.mjs"), checkerContent, force, report);
+  writeIfAllowed(
+    path.join(targetRoot, "CLAUDE.md"),
+    fs.readFileSync(path.join(assetsDir, "CLAUDE.md"), "utf8"),
+    force,
+    report
+  );
+  writeIfAllowed(
+    path.join(targetRoot, "tasks", "BOARD.md"),
+    fs.readFileSync(path.join(assetsDir, "BOARD.md"), "utf8"),
+    force,
+    report
+  );
+  writeIfAllowed(
+    path.join(targetRoot, ".agents", "skills", "wrap", "SKILL.md"),
+    fs.readFileSync(path.join(assetsDir, "wrap-SKILL.md"), "utf8"),
+    force,
+    report
+  );
+  writeIfAllowed(
+    path.join(targetRoot, ".pi", "prompts", "wrap.md"),
+    fs.readFileSync(path.join(assetsDir, "wrap-prompt.md"), "utf8"),
+    force,
+    report
+  );
+
+  fs.mkdirSync(path.join(targetRoot, "docs", "specs"), { recursive: true });
+  fs.mkdirSync(path.join(targetRoot, "tasks", "active"), { recursive: true });
+  ensureScratchGitignore(targetRoot, report);
+
+  return report;
+}
+
+function parseArgs(argv) {
+  let targetDir = ".";
+  let mode = "init";
+  let force = false;
+  for (let i = 0; i < argv.length; i += 1) {
+    const arg = argv[i];
+    if (arg === "--mode" && argv[i + 1]) {
+      mode = argv[i + 1];
+      i += 1;
+    } else if (arg === "--force") {
+      force = true;
+    } else if (!arg.startsWith("-")) {
+      targetDir = arg;
+    }
+  }
+  if (mode !== "init" && mode !== "adopt") {
+    throw new Error(`Unsupported --mode "${mode}". Use "init" or "adopt".`);
+  }
+  return { targetDir, mode, force };
+}
+
+const isDirectRun =
+  process.argv[1] && path.resolve(process.argv[1]) === path.resolve(fileURLToPath(import.meta.url));
+
+if (isDirectRun) {
+  const opts = parseArgs(process.argv.slice(2));
+  const report = runScaffold(opts);
+  const rel = (p) => path.relative(report.targetRoot, p).split(path.sep).join("/");
+  console.log(`LiteSpec scaffold complete (mode=${report.mode}) at ${report.targetRoot}`);
+  if (report.created.length) console.log(`  created: ${report.created.map(rel).join(", ")}`);
+  if (report.updated.length) console.log(`  updated: ${report.updated.map(rel).join(", ")}`);
+  if (report.skipped.length) console.log(`  skipped (already exists): ${report.skipped.map(rel).join(", ")}`);
+  if (report.extraFiles.length || report.extraDirs.length) {
+    console.log(
+      `  whitelisted existing root entries: files=[${report.extraFiles.join(", ")}] dirs=[${report.extraDirs.join(", ")}]`
+    );
+  }
+}

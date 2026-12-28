@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+/**
+ * Syncs canonical files from `core/` into self-contained `skills/` folders
+ * so `npx skills add <repo> -g` works standalone with zero broken relative imports.
+ *
+ * Usage:
+ *   node scripts/sync_skills.mjs          # Sync files
+ *   node scripts/sync_skills.mjs --check  # Fail if any skill copy is out of sync
+ */
+
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, "..");
+
+const CHECK_ONLY = process.argv.includes("--check");
+
+const SYNC_PAIRS = [];
+for (const skill of ["litespec-init", "litespec-adopt"]) {
+  SYNC_PAIRS.push(["core/scaffold.mjs", `skills/${skill}/scripts/scaffold.mjs`]);
+  for (const asset of [
+    "check_context.mjs",
+    "CLAUDE.md",
+    "BOARD.md",
+    "wrap-SKILL.md",
+    "wrap-prompt.md",
+    "spec-template.md",
+  ]) {
+    SYNC_PAIRS.push([`core/assets/${asset}`, `skills/${skill}/assets/${asset}`]);
+  }
+}
+SYNC_PAIRS.push(["core/assets/wrap-SKILL.md", "skills/wrap/SKILL.md"]);
+
+const drifted = [];
+let synced = 0;
+
+for (const [srcRel, dstRel] of SYNC_PAIRS) {
+  const src = path.join(ROOT, srcRel);
+  const dst = path.join(ROOT, dstRel);
+  const srcBytes = fs.readFileSync(src);
+  const dstExists = fs.existsSync(dst);
+  const same = dstExists && Buffer.compare(srcBytes, fs.readFileSync(dst)) === 0;
+
+  if (same) continue;
+
+  if (CHECK_ONLY) {
+    drifted.push(`${dstRel} != ${srcRel}`);
+  } else {
+    fs.mkdirSync(path.dirname(dst), { recursive: true });
+    fs.writeFileSync(dst, srcBytes);
+    synced += 1;
+  }
+}
+
+if (CHECK_ONLY) {
+  if (drifted.length > 0) {
+    console.error("SKILL SYNC CHECK FAILED (run `npm run sync`):");
+    for (const d of drifted) console.error(`  - ${d}`);
+    process.exit(1);
+  }
+  console.log(`SKILL SYNC CHECK PASSED (${SYNC_PAIRS.length} synced file pairs verified).`);
+} else {
+  console.log(`Synced ${synced} file(s) across skills/ (${SYNC_PAIRS.length} total managed pairs).`);
+}
