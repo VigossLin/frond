@@ -1,7 +1,7 @@
 {
   "name": "litespec",
   "version": "0.1.0",
-  "description": "Zero-entropy project context, living module fact-bases, and one-command /wrap cleanup kit for AI coding agents.",
+  "description": "Minimalist context & memory management for coding agents.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://github.com/VigossLin/litespec",
