@@ -1,23 +1,23 @@
-# 模块事实库：Storage（`src/storage/`）
+# Module Fact-Base: Storage (`src/storage/`)
 
-## 1. 定位与当前状态
-- **状态**：`已投产`
-- **核心职责**：生成无冲突的 **ShortCode** 并持久化 **ShortLink** 与 **RedirectHit** 聚合计数。
+## 1. Purpose & Current State
+- **Status**: `production`
+- **Responsibility**: Generate collision-free **ShortCode** values and persist **ShortLink** records and **RedirectHit** counts.
 
-## 2. 对外接口与 Seam
-- **Seam：`LinkStore`**：
+## 2. Public Interface & Seams
+- **Seam `LinkStore`**:
   - `create(targetUrl, expiresAt) -> ShortLink`
   - `findByCode(shortCode) -> ShortLink | null`
   - `incrementHit(shortCode) -> void`
-- **Adapters**：`SqliteLinkStore`（生产）、`MemoryLinkStore`（测试）。
+- **Adapters**: `SqliteLinkStore` (production), `MemoryLinkStore` (tests).
 
-## 3. 关键约束与已知坑点
-- **ShortCode** 碰撞时最多重试 3 次，禁止覆盖已有短码映射。
-- 所有过期时间统一使用 UTC ISO-8601 字符串，比较时按 UTC 毫秒时间戳对齐。
+## 3. Constraints & Gotchas
+- Retry up to 3 times on **ShortCode** collision; never silently overwrite an existing mapping.
+- Store and compare all `expiresAt` timestamps strictly in UTC ISO-8601 / UTC epoch milliseconds.
 
-## 4. 上下游依赖
-- **上游依赖**：本地单文件存储（见 `docs/adr/0001-sqlite-for-local-state.md`）。
-- **下游调用方**：`Api` 模块。
+## 4. Dependencies
+- **Upstream**: Local single-file SQLite in WAL mode (see `docs/adr/0001-sqlite-for-local-state.md`).
+- **Downstream Callers**: `Api` module.
 
-## 5. 一键验证命令
+## 5. Verification Command
 - `node scripts/check_context.mjs`

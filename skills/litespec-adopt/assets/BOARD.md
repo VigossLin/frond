@@ -1,19 +1,19 @@
-# 工程任务看板
+# Engineering Task Board
 
-> 单屏看板（硬上限 <= 60 行），规则见 `AGENTS.md`。
+> Single-screen board (hard limit <= 60 lines). Rules live in `AGENTS.md`.
 
-## Active（同时 <= 3）
+## Active (max 3)
 
-- （暂无）
+- (none)
 
-## Queued（近期高优队列）
+## Queued
 
-- （暂无）
+- (none)
 
 ## Blocked
 
-- （暂无）
+- (none)
 
-## Recently Completed（滚动窗口，最多保留近 5 条；完整冷记录见 `tasks/history.jsonl` 并按 `[NNNN]` 检索 `git log`）
+## Recently Completed (rolling top 5; full cold index in `tasks/history.jsonl`, trace via `git log --grep="[NNNN]"`)
 
-- （暂无）
+- (none)

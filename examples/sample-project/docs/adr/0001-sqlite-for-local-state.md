@@ -1,6 +1,6 @@
-# 单节点生产存储选用 SQLite WAL 模式
+# Use SQLite in WAL Mode for Single-Node Persistence
 
-在单机日访问量低于百万级阶段，我们选用本地 SQLite（WAL 模式）作为 `Storage` 唯一持久化引擎，而非引入独立 PostgreSQL 集群。这样可以保持零外部运维依赖，且 `LinkStore` Seam 保留了未来平滑替换 Postgres Adapter 的逃生口。
+While traffic stays under 1M daily requests on a single node, we store **ShortLink** and **RedirectHit** state in local SQLite (WAL mode) instead of running a separate PostgreSQL cluster. This eliminates external operational overhead while the `LinkStore` seam preserves a clean swap path to Postgres later.
 
 ## Considered Options
-- **PostgreSQL**：并发写入更强，但前期增加部署与备份复杂度，超出当前单节点规模需求。
+- **PostgreSQL**: Stronger multi-writer concurrency, rejected for now to avoid unnecessary infrastructure and backup complexity.

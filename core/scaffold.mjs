@@ -45,6 +45,7 @@ const DEFAULT_ROOT_FILES = new Set([
   "CLAUDE.md",
   "GLOSSARY.md",
   "README.md",
+  "README.zh-CN.md",
   "LICENSE",
   "CHANGELOG.md",
   "Makefile",

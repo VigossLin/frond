@@ -1,19 +1,19 @@
-# 工程任务看板
+# Engineering Task Board
 
-> 单屏看板（硬上限 <= 60 行），规则见 `AGENTS.md`。
+> Single-screen board (hard limit <= 60 lines). Rules live in `AGENTS.md`.
 
-## Active（同时 <= 3）
+## Active (max 3)
 
-- `[0002]` [为创建短链接口增加按 IP 令牌桶限流](./active/0002-rate-limit.md) — `status: in-progress`
+- `[0002]` [Add per-IP token-bucket rate limiting on link creation](./active/0002-rate-limit.md) — `status: in-progress`
 
-## Queued（近期高优队列）
+## Queued
 
-- `[0003]` 支持自定义别名短码与黑名单保留词校验
+- `[0003]` Support custom vanity ShortCodes with reserved-word validation
 
 ## Blocked
 
-- （暂无）
+- (none)
 
-## Recently Completed（滚动窗口，最多保留近 5 条；完整冷记录见 `tasks/history.jsonl` 并按 `[NNNN]` 检索 `git log`）
+## Recently Completed (rolling top 5; full cold index in `tasks/history.jsonl`, trace via `git log --grep="[NNNN]"`)
 
-- `[0001]` 完成 `Api` 与 `Storage` 核心短链创建、302 跳转及单元测试（2026-12-20）
+- `[0001]` Delivered core `Api` and `Storage` creation, 302 redirect, and unit tests (2026-12-20)

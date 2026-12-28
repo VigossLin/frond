@@ -1,18 +1,18 @@
-# 模块事实库：<ModuleName>（`<code-path>`）
+# Module Fact-Base: <ModuleName> (`<code-path>`)
 
-## 1. 定位与当前状态
-- **状态**：`规划中` | `开发中` | `已投产`
-- **核心职责**：（1–2 句话写清唯一职责）
+## 1. Purpose & Current State
+- **Status**: `planned` | `in-progress` | `production`
+- **Responsibility**: (1-2 sentences stating the module's single responsibility)
 
-## 2. 对外接口与 Seam
-- （列出调用方必须知道的公开接口、CLI、数据契约与核心不变量，不抄内部实现）
+## 2. Public Interface & Seams
+- (Only what callers must know: public functions, CLI, schemas, invariants — omit internal implementation details)
 
-## 3. 关键约束与已知坑点
-- （记录代码里看不出来的陷阱、边界条件与配置坑点）
+## 3. Constraints & Gotchas
+- (Non-obvious pitfalls, edge cases, timing/timezone or config invariants not visible from signatures)
 
-## 4. 上下游依赖
-- **上游依赖**：
-- **下游调用方**：
+## 4. Dependencies
+- **Upstream**:
+- **Downstream Callers**:
 
-## 5. 一键验证命令
-- （一条可直接复制运行的测试或校验命令）
+## 5. Verification Command
+- (One copy-pasteable test or check command)
