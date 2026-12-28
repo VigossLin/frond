@@ -56,7 +56,7 @@ npx skills@latest add ./path/to/litespec -g
 | 存量老项目接入 | `/litespec-adopt` | `$litespec-adopt` | `/skill:litespec-adopt` |
 | 验收后一键收尾提交 | `/wrap` | `$wrap` | `/skill:wrap` |
 
-**多语言自动适配**：无需单独安装中文版仓库——3 个技能内置语言自适应规则，你用中文对话（或老项目本身是中文文档）时，会自动生成地道中文的 `AGENTS.md`、`GLOSSARY.md`、`docs/specs/*.md` 与 Commit 信息；用英文对话则自动生成英文文档。
+**锁定中英双语确定性模板（拒绝模型自由发挥）**：LiteSpec 内置严格锁定的英文（`--lang en`）与中文（`--lang zh`）双套标准骨架模板。执行 `litespec-init` / `litespec-adopt` 时，先由确定性脚本 `scaffold.mjs` 原样落盘固定结构的 `AGENTS.md`、`GLOSSARY.md`、`docs/architecture.md`、`docs/specs/<mod>.md`、`tasks/BOARD.md` 与 `scripts/check_context.mjs`（**即使完全不调大模型也直接通过守卫校验**）；Agent 仅被允许原地填充 `<!-- FILL: ... -->` 业务槽位、严禁改写章节结构或删改 LiteSpec 规范，确保弱模型与强模型产出完全一致。
 
 </details>
 
@@ -64,8 +64,9 @@ npx skills@latest add ./path/to/litespec -g
 <summary><b>脱离 AI 的纯确定性 CLI（可选）</b></summary>
 
 ```bash
-npx github:VigossLin/litespec init  <目标目录>   # 空白新项目底座
-npx github:VigossLin/litespec adopt <目标目录>   # 老项目无损底座（自动识别根目录白名单）
+# 纯脚本一键落盘锁定骨架，零 AI 即可直接通过 check_context.mjs
+npx github:VigossLin/litespec init  <目标目录> --lang zh --modules api,storage --name linkshort
+npx github:VigossLin/litespec adopt <目标目录> --lang zh --modules data,engine
 ```
 
 </details>

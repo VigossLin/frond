@@ -56,7 +56,7 @@ All agents share the exact same `SKILL.md` standard; only the trigger prefix fol
 | Adopt into an existing repo | `/litespec-adopt` | `$litespec-adopt` | `/skill:litespec-adopt` |
 | Wrap up, clean & auto-commit | `/wrap` | `$wrap` | `/skill:wrap` |
 
-**Automatic language adaptation**: All 3 skills automatically write generated docs (`AGENTS.md`, `GLOSSARY.md`, `docs/specs/*.md`), snapshots, and commit messages in **your conversation language** (or the repo's existing doc language in `adopt` mode) — English, Chinese, Japanese, or any language you work in.
+**Locked EN & ZH Templates (Not Free-Form AI Generation)**: LiteSpec ships deterministic, hand-crafted template skeletons for both `--lang en` and `--lang zh`. `scaffold.mjs` stamps out the exact fixed structure (`AGENTS.md`, `GLOSSARY.md`, `docs/architecture.md`, `docs/specs/<mod>.md`, `tasks/BOARD.md`, `scripts/check_context.mjs`) first — **passing `check_context.mjs` even with zero AI**. The agent is restricted strictly to filling `<!-- FILL: ... -->` slots in place, guaranteeing consistent structure across models of any strength.
 
 </details>
 
@@ -64,8 +64,9 @@ All agents share the exact same `SKILL.md` standard; only the trigger prefix fol
 <summary><b>Standalone zero-AI CLI (optional)</b></summary>
 
 ```bash
-npx github:VigossLin/litespec init  <target-dir>   # Greenfield deterministic scaffold
-npx github:VigossLin/litespec adopt <target-dir>   # Brownfield non-destructive scaffold
+# Deterministic scaffold — passes check_context.mjs out of the box with zero AI
+npx github:VigossLin/litespec init  <target-dir> --lang en --modules api,storage --name linkshort
+npx github:VigossLin/litespec adopt <target-dir> --lang zh --modules data,engine
 ```
 
 </details>

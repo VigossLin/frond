@@ -2,8 +2,11 @@
 /**
  * Deterministic LiteSpec scaffolder (self-contained inside both `core/` and installed skills).
  *
+ * Stamps out the ENTIRE standardized LiteSpec document & guard skeleton in EN or ZH,
+ * so structure, headings, and rules stay 100% consistent regardless of which LLM fills slots.
+ *
  * Usage:
- *   node scaffold.mjs [targetDir] [--mode init|adopt] [--force]
+ *   node scaffold.mjs [targetDir] [--mode init|adopt] [--lang en|zh] [--modules a,b,c] [--name my-app] [--force]
  */
 
 import fs from "node:fs";
@@ -134,6 +137,30 @@ const DEFAULT_ROOT_DIRS = new Set([
 const TEMP_NAME_RE =
   /^(?:demo|tmp|temp|debug|scratch|playground|test_tmp)[._-]|(?:_bak|_old|_tmp|\.tmp|\.bak)$/i;
 
+function sanitizeSlug(raw) {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+function toTitle(slug) {
+  return slug
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join("");
+}
+
+function renderTemplate(template, vars) {
+  let out = template;
+  for (const [key, val] of Object.entries(vars)) {
+    out = out.replaceAll(`{{${key}}}`, val);
+  }
+  return out;
+}
+
 function writeIfAllowed(targetPath, content, force, report) {
   if (fs.existsSync(targetPath) && !force) {
     report.skipped.push(targetPath);
@@ -189,14 +216,33 @@ function renderCheckContext(rawScript, extraFiles, extraDirs) {
     .replace("/* __EXTRA_ROOT_DIRS__ */", formatList(extraDirs));
 }
 
-export function runScaffold({ targetDir = ".", mode = "init", force = false } = {}) {
+export function runScaffold({
+  targetDir = ".",
+  mode = "init",
+  lang = "en",
+  modules = ["core"],
+  projectName = "",
+  force = false,
+} = {}) {
   const targetRoot = path.resolve(targetDir);
   const assetsDir = resolveAssetsDir();
+  const langDir = path.join(assetsDir, lang);
+  if (!fs.existsSync(langDir)) {
+    throw new Error(`Unsupported --lang "${lang}". Supported: en, zh`);
+  }
+
   fs.mkdirSync(targetRoot, { recursive: true });
+
+  const resolvedName = projectName.trim() || path.basename(targetRoot) || "my-project";
+  const cleanModules = [...new Set(modules.map(sanitizeSlug).filter(Boolean))];
+  if (cleanModules.length === 0) cleanModules.push("core");
 
   const report = {
     targetRoot,
     mode,
+    lang,
+    projectName: resolvedName,
+    modules: cleanModules,
     created: [],
     updated: [],
     skipped: [],
@@ -210,22 +256,32 @@ export function runScaffold({ targetDir = ".", mode = "init", force = false } = 
     report.extraDirs = detected.extraDirs;
   }
 
+  const readLang = (file) => fs.readFileSync(path.join(langDir, file), "utf8");
+  const statusLabel = lang === "zh" ? "规划中" : "planned";
+  const seamPlaceholder = lang === "zh" ? "<!-- FILL: 核心 Seam -->" : "<!-- FILL: core seam -->";
+  const descPlaceholder = lang === "zh" ? "<!-- FILL: 一句话职责 -->" : "<!-- FILL: 1-line responsibility -->";
+
+  const moduleSpecIndex = cleanModules
+    .map((slug) => `  ${`docs/specs/${slug}.md`.padEnd(26)}-> ${toTitle(slug)}: ${descPlaceholder}`)
+    .join("\n");
+
+  const moduleArchRows = cleanModules
+    .map(
+      (slug) =>
+        `| \`${toTitle(slug)}\` | \`src/${slug}/\` | ${seamPlaceholder} | \`docs/specs/${slug}.md\` | ${statusLabel} |`
+    )
+    .join("\n");
+
+  const commonVars = {
+    PROJECT_NAME: resolvedName,
+    MODULE_SPEC_INDEX: moduleSpecIndex,
+    MODULE_ARCH_ROWS: moduleArchRows,
+  };
+
+  // 1. Mechanical guard + wrap skill
   const rawChecker = fs.readFileSync(path.join(assetsDir, "check_context.mjs"), "utf8");
   const checkerContent = renderCheckContext(rawChecker, report.extraFiles, report.extraDirs);
-
   writeIfAllowed(path.join(targetRoot, "scripts", "check_context.mjs"), checkerContent, force, report);
-  writeIfAllowed(
-    path.join(targetRoot, "CLAUDE.md"),
-    fs.readFileSync(path.join(assetsDir, "CLAUDE.md"), "utf8"),
-    force,
-    report
-  );
-  writeIfAllowed(
-    path.join(targetRoot, "tasks", "BOARD.md"),
-    fs.readFileSync(path.join(assetsDir, "BOARD.md"), "utf8"),
-    force,
-    report
-  );
   writeIfAllowed(
     path.join(targetRoot, ".agents", "skills", "wrap", "SKILL.md"),
     fs.readFileSync(path.join(assetsDir, "wrap-SKILL.md"), "utf8"),
@@ -233,7 +289,38 @@ export function runScaffold({ targetDir = ".", mode = "init", force = false } = 
     report
   );
 
-  fs.mkdirSync(path.join(targetRoot, "docs", "specs"), { recursive: true });
+  // 2. Deterministic locked document skeleton (EN or ZH)
+  writeIfAllowed(
+    path.join(targetRoot, "AGENTS.md"),
+    renderTemplate(readLang("AGENTS.md"), commonVars),
+    force,
+    report
+  );
+  writeIfAllowed(path.join(targetRoot, "CLAUDE.md"), readLang("CLAUDE.md"), force, report);
+  writeIfAllowed(
+    path.join(targetRoot, "GLOSSARY.md"),
+    renderTemplate(readLang("GLOSSARY.md"), commonVars),
+    force,
+    report
+  );
+  writeIfAllowed(
+    path.join(targetRoot, "docs", "architecture.md"),
+    renderTemplate(readLang("architecture.md"), commonVars),
+    force,
+    report
+  );
+  writeIfAllowed(path.join(targetRoot, "tasks", "BOARD.md"), readLang("BOARD.md"), force, report);
+
+  const specTpl = readLang("spec.md");
+  for (const slug of cleanModules) {
+    const specContent = renderTemplate(specTpl, {
+      ...commonVars,
+      MODULE_SLUG: slug,
+      MODULE_TITLE: toTitle(slug),
+    });
+    writeIfAllowed(path.join(targetRoot, "docs", "specs", `${slug}.md`), specContent, force, report);
+  }
+
   fs.mkdirSync(path.join(targetRoot, "tasks", "active"), { recursive: true });
   ensureScratchGitignore(targetRoot, report);
 
@@ -243,12 +330,21 @@ export function runScaffold({ targetDir = ".", mode = "init", force = false } = 
 function parseArgs(argv) {
   let targetDir = ".";
   let mode = "init";
+  let lang = "en";
+  let modules = ["core"];
+  let projectName = "";
   let force = false;
+
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === "--mode" && argv[i + 1]) {
-      mode = argv[i + 1];
-      i += 1;
+      mode = argv[++i];
+    } else if (arg === "--lang" && argv[i + 1]) {
+      lang = argv[++i].toLowerCase();
+    } else if (arg === "--modules" && argv[i + 1]) {
+      modules = argv[++i].split(",").map((s) => s.trim()).filter(Boolean);
+    } else if (arg === "--name" && argv[i + 1]) {
+      projectName = argv[++i];
     } else if (arg === "--force") {
       force = true;
     } else if (!arg.startsWith("-")) {
@@ -258,7 +354,10 @@ function parseArgs(argv) {
   if (mode !== "init" && mode !== "adopt") {
     throw new Error(`Unsupported --mode "${mode}". Use "init" or "adopt".`);
   }
-  return { targetDir, mode, force };
+  if (lang !== "en" && lang !== "zh") {
+    throw new Error(`Unsupported --lang "${lang}". Use "en" or "zh".`);
+  }
+  return { targetDir, mode, lang, modules, projectName, force };
 }
 
 const isDirectRun =
@@ -268,7 +367,9 @@ if (isDirectRun) {
   const opts = parseArgs(process.argv.slice(2));
   const report = runScaffold(opts);
   const rel = (p) => path.relative(report.targetRoot, p).split(path.sep).join("/");
-  console.log(`LiteSpec scaffold complete (mode=${report.mode}) at ${report.targetRoot}`);
+  console.log(
+    `LiteSpec scaffold complete (mode=${report.mode}, lang=${report.lang}, modules=[${report.modules.join(", ")}]) at ${report.targetRoot}`
+  );
   if (report.created.length) console.log(`  created: ${report.created.map(rel).join(", ")}`);
   if (report.updated.length) console.log(`  updated: ${report.updated.map(rel).join(", ")}`);
   if (report.skipped.length) console.log(`  skipped (already exists): ${report.skipped.map(rel).join(", ")}`);

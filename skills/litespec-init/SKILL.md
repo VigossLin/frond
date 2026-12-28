@@ -1,31 +1,32 @@
 ---
 name: litespec-init
-description: Initialize a greenfield repository with LiteSpec zero-entropy context, living module fact-bases, and /wrap.
+description: Initialize a greenfield repository using LiteSpec's locked EN/ZH deterministic templates and strict slot-filling.
 disable-model-invocation: true
 ---
 
 # Initialize a New Project (`litespec-init`)
 
-Bootstrap a blank or brand-new repository with the **LiteSpec** pure-Git context architecture (`AGENTS.md` index + `docs/specs/<mod>.md` living fact-bases + hot/cold `tasks/` + `scratch/` quarantine + `wrap`).
+Bootstrap a blank or new repository with **LiteSpec's locked deterministic template skeleton** (`AGENTS.md`, `CLAUDE.md`, `GLOSSARY.md`, `docs/architecture.md`, `docs/specs/<mod>.md`, `tasks/BOARD.md`, `scripts/check_context.mjs`, `.agents/skills/wrap/SKILL.md`).
 
-**Language Rule**: Write all generated project documentation (`AGENTS.md`, `GLOSSARY.md`, `docs/architecture.md`, `docs/specs/*.md`, `tasks/BOARD.md`) in the user's conversation language.
+**Anti-Drift Principle**: NEVER invent your own document layout or rewrite the LiteSpec rules from scratch. Stamp out the locked EN/ZH templates first via `scaffold.mjs`, then ONLY fill the `<!-- FILL: ... -->` slots in place.
 
 ## Steps
 
-1. **Gather Minimal Project Context**: If not already stated in the user's message, ask once concisely for: (a) 1-sentence project goal, (b) primary language/tech stack, and (c) 2–5 initial core modules.
-2. **Run Deterministic Scaffolder**: Execute the bundled script relative to this skill directory:
+1. **Gather Minimal Inputs**: If not already stated in the user's message, ask once concisely for:
+   - Project name & 1-sentence goal
+   - Primary language/tech stack
+   - 2–5 initial module slugs (e.g. `api,storage`)
+2. **Stamp Out the Locked Template Skeleton**: Pick `--lang zh` if the user communicates in Chinese, otherwise `--lang en`, and run the bundled script relative to this skill directory:
    ```bash
-   node <skill-dir>/scripts/scaffold.mjs . --mode init
+   node <skill-dir>/scripts/scaffold.mjs . --mode init --lang <en|zh> --modules <m1,m2,...> --name <project-name>
    ```
-   This writes `scripts/check_context.mjs`, `CLAUDE.md`, `tasks/BOARD.md`, `.agents/skills/wrap/SKILL.md`, and appends `scratch/` to `.gitignore`.
-3. **Populate Real Living Docs (Zero Placeholders)**:
-   - Extend `.gitignore` for the project's tech stack (e.g., `node_modules/`, `.venv/`, `target/`).
-   - Following `<skill-dir>/assets/spec-template.md`, create one concise `docs/specs/<mod>.md` (<= 80 lines, `status: planned`) per initial module.
-   - Write `GLOSSARY.md` (<= 100 lines, canonical domain terms and `_Avoid_` synonyms, zero implementation details).
-   - Write `docs/architecture.md` (<= 80 lines, module topology, seams, and architectural invariants).
-   - Write root `AGENTS.md` (<= 80 lines): project overview, complete `docs/specs/*.md` index, the 5 LiteSpec rules (progressive disclosure, tiered task cards, `scratch/` quarantine, living fact-base sync, `wrap` closeout), and test/check commands.
-4. **Verify & Prepare Git**:
+3. **Strict In-Place Slot Filling Only**:
+   - Replace every `<!-- FILL: ... -->` marker across `AGENTS.md`, `GLOSSARY.md`, `docs/architecture.md`, and each `docs/specs/<mod>.md` with concise, concrete facts for this project.
+   - **Keep all section headings, tables, and the 5 LiteSpec rules verbatim** (no freestyle restructuring or fluff).
+   - Append stack-specific ignore entries to `.gitignore` (e.g., `node_modules/`, `.venv/`, `target/`).
+4. **Verify Zero Leftover Slots & Green Guard**:
+   - Confirm zero `<!-- FILL:` markers remain in the repository.
    - Run `node scripts/check_context.mjs --gc` until `LITESPEC CONTEXT CHECK PASSED`.
-   - If not yet a Git repo, run `git init -b main`. Summarize created files and ask whether to make the initial commit.
+   - If not yet a Git repo, run `git init -b main`. Report created files and ask whether to make the initial commit.
 
-**Done when**: `node scripts/check_context.mjs` passes, every initial module has an indexed `docs/specs/<mod>.md`, and zero placeholder text remains.
+**Done when**: Every `<!-- FILL: ... -->` slot is filled without altering the locked template structure, and `node scripts/check_context.mjs` passes cleanly.

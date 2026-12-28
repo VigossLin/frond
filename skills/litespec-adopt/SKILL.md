@@ -1,31 +1,33 @@
 ---
 name: litespec-adopt
-description: Non-destructively adopt LiteSpec into an existing codebase by scanning code to build real living module fact-bases.
+description: Non-destructively adopt LiteSpec's locked EN/ZH templates into an existing codebase by scanning code to fill real living specs.
 disable-model-invocation: true
 ---
 
 # Adopt LiteSpec into an Existing Project (`litespec-adopt`)
 
-Onboard an existing repository into **LiteSpec** with **zero edits to existing business code** and zero clobbering of existing files.
+Onboard an existing repository into **LiteSpec** with **zero edits to existing business code**, zero clobbering of existing files, and locked template consistency.
 
-**Language Rule**: Match the repository's existing documentation language (or the user's conversation language if no docs exist yet).
+**Anti-Drift Principle**: Stamp out the locked EN/ZH templates via `scaffold.mjs --mode adopt`, then ONLY fill `<!-- FILL: ... -->` slots with facts verified from real source code — never invent a custom doc layout or modify business logic.
 
 ## Steps
 
 1. **Read-Only Codebase Discovery First**:
    - Inspect root manifests (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `Makefile`, `README.md`, existing `AGENTS.md`/`CLAUDE.md`).
-   - Scan top-level source and test directories to identify 2–6 real modules, seams, and actual test/build commands.
-2. **Run Non-Destructive Scaffolder**: Execute the bundled script relative to this skill directory:
+   - Identify 2–6 real module slugs, their actual code paths, seams, and real test commands.
+   - Detect repo documentation language (`zh` if existing docs/user are Chinese, else `en`).
+2. **Run Non-Destructive Deterministic Scaffolder**: Execute relative to this skill directory:
    ```bash
-   node <skill-dir>/scripts/scaffold.mjs . --mode adopt
+   node <skill-dir>/scripts/scaffold.mjs . --mode adopt --lang <en|zh> --modules <m1,m2,...> --name <project-name>
    ```
-   `adopt` mode skips existing files and auto-populates `PROJECT_EXTRA_ROOT_FILES` / `PROJECT_EXTRA_ROOT_DIRS` in `scripts/check_context.mjs` for legitimate legacy root entries.
-3. **Distill Real Living Docs from Code**:
-   - If `AGENTS.md` or `CLAUDE.md` already exists, preserve high-signal project rules/commands and merge them cleanly into a tight root `AGENTS.md` (<= 80 lines) with the `docs/specs/*.md` index and LiteSpec rules.
-   - Following `<skill-dir>/assets/spec-template.md`, create `docs/specs/<mod>.md` (<= 80 lines each) grounded strictly in real code interfaces, real gotchas, accurate status (`production` / `in-progress`), and real test commands.
-   - Write concise `docs/architecture.md` (<= 80 lines) and `GLOSSARY.md` (<= 100 lines, real domain terms from the codebase).
+   `adopt` mode skips existing files and auto-whitelists existing root files/directories inside `scripts/check_context.mjs`.
+3. **Fill Slots Strictly From Real Code**:
+   - Replace every `<!-- FILL: ... -->` slot in the newly created `docs/specs/<mod>.md`, `docs/architecture.md`, `GLOSSARY.md`, and `AGENTS.md` using facts verified from actual source files (update each spec's status to `production` / `in-progress` as appropriate and fix code paths if not under `src/`).
+   - If `AGENTS.md` or `CLAUDE.md` already existed and was skipped, cleanly merge the LiteSpec index and 5 rules into `AGENTS.md` (<= 80 lines) while preserving valuable existing project rules.
+   - Keep all locked section headings and rules intact.
 4. **Verify Without Breaking Anything**:
-   - Run `node scripts/check_context.mjs`. Add any remaining legitimate legacy root config to `PROJECT_EXTRA_ROOT_*` (never whitelist real temp junk — report stray temp files to the user instead).
-   - Confirm zero business code was modified and existing tests remain unaffected.
+   - Confirm zero `<!-- FILL:` markers remain in generated docs.
+   - Run `node scripts/check_context.mjs`. Add any remaining legitimate legacy root files to `PROJECT_EXTRA_ROOT_*` (never whitelist actual temp junk — report stray temp files instead).
+   - Confirm zero business code was modified and existing tests remain green.
 
-**Done when**: `node scripts/check_context.mjs` passes, existing business code is untouched, and every `docs/specs/<mod>.md` matches reality.
+**Done when**: Zero `<!-- FILL:` slots remain, `node scripts/check_context.mjs` passes, existing business code is untouched, and all living specs match code reality.

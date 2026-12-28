@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Syncs canonical files from `core/` into self-contained `skills/` folders
+ * Syncs canonical files from `core/` into self-contained `skills/` folders and `examples/sample-project/`
  * so `npx skills add <repo> -g` works standalone with zero broken relative imports.
  *
  * Usage:
  *   node scripts/sync_skills.mjs          # Sync files
- *   node scripts/sync_skills.mjs --check  # Fail if any skill copy is out of sync
+ *   node scripts/sync_skills.mjs --check  # Fail if any copy is out of sync
  */
 
 import fs from "node:fs";
@@ -17,22 +17,23 @@ const ROOT = path.resolve(__dirname, "..");
 
 const CHECK_ONLY = process.argv.includes("--check");
 
+const LANG_TEMPLATES = ["AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "architecture.md", "BOARD.md", "spec.md"];
+
 const SYNC_PAIRS = [];
 for (const skill of ["litespec-init", "litespec-adopt"]) {
   SYNC_PAIRS.push(["core/scaffold.mjs", `skills/${skill}/scripts/scaffold.mjs`]);
-  for (const asset of [
-    "check_context.mjs",
-    "CLAUDE.md",
-    "BOARD.md",
-    "wrap-SKILL.md",
-    "spec-template.md",
-  ]) {
-    SYNC_PAIRS.push([`core/assets/${asset}`, `skills/${skill}/assets/${asset}`]);
+  for (const shared of ["check_context.mjs", "wrap-SKILL.md"]) {
+    SYNC_PAIRS.push([`core/assets/${shared}`, `skills/${skill}/assets/${shared}`]);
+  }
+  for (const lang of ["en", "zh"]) {
+    for (const tpl of LANG_TEMPLATES) {
+      SYNC_PAIRS.push([`core/assets/${lang}/${tpl}`, `skills/${skill}/assets/${lang}/${tpl}`]);
+    }
   }
 }
 SYNC_PAIRS.push(["core/assets/wrap-SKILL.md", "skills/wrap/SKILL.md"]);
 SYNC_PAIRS.push(["core/assets/check_context.mjs", "examples/sample-project/scripts/check_context.mjs"]);
-SYNC_PAIRS.push(["core/assets/CLAUDE.md", "examples/sample-project/CLAUDE.md"]);
+SYNC_PAIRS.push(["core/assets/en/CLAUDE.md", "examples/sample-project/CLAUDE.md"]);
 SYNC_PAIRS.push(["core/assets/wrap-SKILL.md", "examples/sample-project/.agents/skills/wrap/SKILL.md"]);
 
 const drifted = [];
