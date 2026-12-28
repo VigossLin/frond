@@ -1,0 +1,1 @@
+{"id":"0001","git_tag":"[0001]","closed_at":"2026-12-20","title":"核心短链创建与 302 跳转首版交付","modules":["api","storage"],"summary":"实现 LinkStore Seam、SqliteLinkStore 与 POST /api/links 及 GET /:shortCode"}

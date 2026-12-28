@@ -86,6 +86,12 @@ test("self-contained litespec-init scaffold + check_context red/green & --gc", (
   }
 });
 
+test("examples/sample-project passes its own check_context guard cleanly", () => {
+  const exampleDir = path.join(ROOT, "examples", "sample-project");
+  const out = runNode(path.join(exampleDir, "scripts", "check_context.mjs"), [], exampleDir);
+  assert.match(out, /LITESPEC CONTEXT CHECK PASSED/);
+});
+
 test("litespec-adopt non-destructively preserves files and auto-whitelists legacy root entries", () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "litespec-adopt-"));
   try {

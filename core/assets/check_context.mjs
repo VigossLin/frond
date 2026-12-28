@@ -394,7 +394,7 @@ function checkPointersAndSpecs(errors) {
   const agentsText = fs.existsSync(agentsPath) ? fs.readFileSync(agentsPath, "utf8") : "";
 
   const pathRe =
-    /`((?:[A-Za-z0-9_.-]+\/)+[A-Za-z0-9_.-]+(?:\.(?:md|mjs|js|ts|py|json|jsonl|toml|ya?ml))?\/?|(?:AGENTS|CLAUDE|GLOSSARY|README)\.md)`/g;
+    /`((?:[A-Za-z0-9_.-]+\/)+[A-Za-z0-9_.-]+\.(?:md|mjs|js|ts|tsx|jsx|py|go|rs|java|json|jsonl|toml|ya?ml|sh)|(?:\.agents|\.pi|\.claude|docs|tasks|scripts|src|lib|app|tests|test|scratch|config|configs|bin|core|skills|examples)\/[A-Za-z0-9_./-]*|(?:AGENTS|CLAUDE|GLOSSARY|README)\.md)`/g;
 
   for (const doc of docsToScan) {
     if (!fs.existsSync(doc)) continue;
