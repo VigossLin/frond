@@ -1,6 +1,6 @@
 ---
 name: wrap
-description: One-command post-acceptance wrap-up: clean scratch/, sync living module specs, update/archive-and-delete task card, verify, and auto-commit.
+description: Clean scratch/, sync living module specs, hand off or archive-and-delete finished task cards, verify, and auto-commit.
 disable-model-invocation: true
 ---
 

@@ -38,9 +38,20 @@ Demo project.
   fs.writeFileSync(path.join(dir, "docs", "specs", "core.md"), "# Core Spec\n\nStatus: planned.\n", "utf8");
 }
 
-test("skills/ copies are byte-identical to core/", () => {
+test("skills/ copies are byte-identical to core/ and frontmatter has no unquoted YAML colons", () => {
   const out = runNode(path.join(ROOT, "scripts", "sync_skills.mjs"), ["--check"]);
   assert.match(out, /SKILL SYNC CHECK PASSED/);
+  for (const name of ["litespec-init", "litespec-adopt", "wrap"]) {
+    const text = fs.readFileSync(path.join(ROOT, "skills", name, "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
+    const fm = text.split("---", 3)[1] || "";
+    for (const line of fm.trim().split("\n")) {
+      const idx = line.indexOf(":");
+      const val = line.slice(idx + 1).trim();
+      if (val && !val.startsWith('"') && !val.startsWith("'")) {
+        assert.ok(!val.includes(": "), `Unquoted ": " in ${name}/SKILL.md YAML line: ${line}`);
+      }
+    }
+  }
 });
 
 test("self-contained litespec-init scaffold + check_context red/green & --gc", () => {
