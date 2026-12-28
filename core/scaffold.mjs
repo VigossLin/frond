@@ -231,12 +231,6 @@ export function runScaffold({ targetDir = ".", mode = "init", force = false } = 
     force,
     report
   );
-  writeIfAllowed(
-    path.join(targetRoot, ".pi", "prompts", "wrap.md"),
-    fs.readFileSync(path.join(assetsDir, "wrap-prompt.md"), "utf8"),
-    force,
-    report
-  );
 
   fs.mkdirSync(path.join(targetRoot, "docs", "specs"), { recursive: true });
   fs.mkdirSync(path.join(targetRoot, "tasks", "active"), { recursive: true });

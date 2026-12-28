@@ -14,6 +14,8 @@
 
 ### 第 1 步：一键安装全部 3 个全局 Skill
 
+遵循开放标准 **[Agent Skills (`agentskills.io`)](https://agentskills.io)**，一句命令统一适配 **Claude Code、Codex、OpenCode、Antigravity、Cursor、Gemini CLI、GitHub Copilot、Pi、Windsurf、Zed** 等所有主流 Coding Agent（`skills` CLI 会自动把技能安装到你本机已装的各个 Agent）：
+
 ```bash
 # 上传 GitHub 后（把 <your-username> 替换为你的 GitHub 用户名）
 npx skills@latest add <your-username>/litespec -g
@@ -26,6 +28,12 @@ npx skills@latest add <your-username>/litespec -g
 npx skills@latest add D:/Project/litespec -g
 ```
 
+按指定 Agent 安装（可选）：
+
+```bash
+npx skills@latest add <your-username>/litespec -g -a claude-code -a codex -a opencode -a antigravity -a cursor
+```
+
 更新已安装的技能：
 
 ```bash
@@ -35,26 +43,15 @@ npx skills@latest update
 </details>
 
 <details>
-<summary><b>Pi 用户可选：装上不带 <code>skill:</code> 前缀的超短斜杠命令</b></summary>
+<summary><b>各主流 Agent 的原生调用方式对照</b></summary>
 
-通过 `npx skills add -g` 安装后，Pi 默认使用 `/skill:litespec-init`、`/skill:litespec-adopt`、`/skill:wrap`。
-如果你想直接敲 **`/litespec-init`**、**`/litespec-adopt`**、**`/wrap`**，额外运行一次：
+不同 Agent 遵循同一套 `SKILL.md` 开放标准，仅命令前缀随各家工具原生习惯略有差异：
 
-```bash
-# 本地仓库路径（推上 GitHub 后也可换成 npx github:<your-username>/litespec pi-prompts）
-node D:/Project/litespec/bin/litespec.mjs pi-prompts
-```
-
-</details>
-
-<details>
-<summary><b>Codex / Claude Code / Cursor / Gemini CLI 等其他 Agent 调用对照</b></summary>
-
-| 动作 | Codex | Claude Code | Pi（默认） | Pi（装完 prompts） |
-|---|---|---|---|---|
-| 空白新项目初始化 | `$litespec-init` | `/litespec-init` | `/skill:litespec-init` | `/litespec-init` |
-| 存量老项目接入 | `$litespec-adopt` | `/litespec-adopt` | `/skill:litespec-adopt` | `/litespec-adopt` |
-| 验收后一键收尾提交 | `$wrap` | `/wrap` | `/skill:wrap` | `/wrap` |
+| 动作 | Claude Code / OpenCode / Antigravity / Cursor / Gemini CLI | Codex | Pi |
+|---|---|---|---|
+| 空白新项目初始化 | `/litespec-init` | `$litespec-init` | `/skill:litespec-init` |
+| 存量老项目接入 | `/litespec-adopt` | `$litespec-adopt` | `/skill:litespec-adopt` |
+| 验收后一键收尾提交 | `/wrap` | `$wrap` | `/skill:wrap` |
 
 </details>
 
@@ -123,8 +120,7 @@ examples/sample-project/
 │   └── history.jsonl                   # 冷归档台账（每结项任务 1 行 JSON，平时不读）
 ├── scripts/
 │   └── check_context.mjs               # 零依赖 Node 机械守卫（预算/白名单/死链/孤儿/临时泄漏/+ --gc）
-├── .agents/skills/wrap/SKILL.md        # 项目内自带 /wrap（队友未装全局 Skill 也能用）
-├── .pi/prompts/wrap.md                 # Pi 原生 /wrap 短命令壳
+├── .agents/skills/wrap/SKILL.md        # 项目内自带通用 wrap Skill（队友未装全局也能用）
 └── .gitignore                          # 已写入 scratch/ 临时隔离区
 ```
 

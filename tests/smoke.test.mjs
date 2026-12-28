@@ -54,7 +54,6 @@ test("self-contained litespec-init scaffold + check_context red/green & --gc", (
     assert.ok(fs.existsSync(path.join(tmp, "CLAUDE.md")));
     assert.ok(fs.existsSync(path.join(tmp, "tasks", "BOARD.md")));
     assert.ok(fs.existsSync(path.join(tmp, ".agents", "skills", "wrap", "SKILL.md")));
-    assert.ok(fs.existsSync(path.join(tmp, ".pi", "prompts", "wrap.md")));
     assert.match(fs.readFileSync(path.join(tmp, ".gitignore"), "utf8"), /scratch\//);
 
     writeMinimalDocs(tmp);

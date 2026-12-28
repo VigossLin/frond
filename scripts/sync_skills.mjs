@@ -25,7 +25,6 @@ for (const skill of ["litespec-init", "litespec-adopt"]) {
     "CLAUDE.md",
     "BOARD.md",
     "wrap-SKILL.md",
-    "wrap-prompt.md",
     "spec-template.md",
   ]) {
     SYNC_PAIRS.push([`core/assets/${asset}`, `skills/${skill}/assets/${asset}`]);
@@ -35,7 +34,6 @@ SYNC_PAIRS.push(["core/assets/wrap-SKILL.md", "skills/wrap/SKILL.md"]);
 SYNC_PAIRS.push(["core/assets/check_context.mjs", "examples/sample-project/scripts/check_context.mjs"]);
 SYNC_PAIRS.push(["core/assets/CLAUDE.md", "examples/sample-project/CLAUDE.md"]);
 SYNC_PAIRS.push(["core/assets/wrap-SKILL.md", "examples/sample-project/.agents/skills/wrap/SKILL.md"]);
-SYNC_PAIRS.push(["core/assets/wrap-prompt.md", "examples/sample-project/.pi/prompts/wrap.md"]);
 
 const drifted = [];
 let synced = 0;

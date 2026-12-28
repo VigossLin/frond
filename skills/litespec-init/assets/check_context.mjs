@@ -383,13 +383,6 @@ function checkPointersAndSpecs(errors) {
     }
   }
 
-  const promptsDir = path.join(ROOT, ".pi", "prompts");
-  if (fs.existsSync(promptsDir)) {
-    for (const f of fs.readdirSync(promptsDir)) {
-      if (f.endsWith(".md")) docsToScan.push(path.join(promptsDir, f));
-    }
-  }
-
   const agentsPath = path.join(ROOT, "AGENTS.md");
   const agentsText = fs.existsSync(agentsPath) ? fs.readFileSync(agentsPath, "utf8") : "";
 
@@ -430,15 +423,12 @@ function checkPointersAndSpecs(errors) {
 
 function checkSkillsSync(errors) {
   const skillsDir = path.join(ROOT, ".agents", "skills");
-  const promptsDir = path.join(ROOT, ".pi", "prompts");
   if (!fs.existsSync(skillsDir)) return;
 
-  const skillNames = new Set();
   for (const entry of fs.readdirSync(skillsDir, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const skillFile = path.join(skillsDir, entry.name, "SKILL.md");
     if (!fs.existsSync(skillFile)) continue;
-    skillNames.add(entry.name);
     const text = fs.readFileSync(skillFile, "utf8").replace(/\r\n/g, "\n");
     if (!text.startsWith("---\n")) {
       errors.push(`[SKILLS] \`.agents/skills/${entry.name}/SKILL.md\` missing YAML frontmatter.`);
@@ -453,25 +443,6 @@ function checkSkillsSync(errors) {
     }
     if (!fm.includes("disable-model-invocation: true")) {
       errors.push(`[SKILLS] \`.agents/skills/${entry.name}/SKILL.md\` should set \`disable-model-invocation: true\`.`);
-    }
-  }
-
-  if (fs.existsSync(promptsDir)) {
-    const promptNames = new Set(
-      fs
-        .readdirSync(promptsDir)
-        .filter((f) => f.endsWith(".md"))
-        .map((f) => f.slice(0, -3))
-    );
-    for (const s of skillNames) {
-      if (!promptNames.has(s)) {
-        errors.push(`[PROMPTS] Missing Pi wrapper \`.pi/prompts/${s}.md\` for skill \`${s}\`.`);
-      }
-    }
-    for (const p of promptNames) {
-      if (!skillNames.has(p)) {
-        errors.push(`[PROMPTS] Orphan \`.pi/prompts/${p}.md\` without matching \`.agents/skills/${p}/SKILL.md\`.`);
-      }
     }
   }
 }

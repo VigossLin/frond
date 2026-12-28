@@ -15,7 +15,7 @@ disable-model-invocation: true
    ```bash
    node <skill-dir>/scripts/scaffold.mjs . --mode init
    ```
-   该脚本会确定性写入 `scripts/check_context.mjs`、`CLAUDE.md`、`tasks/BOARD.md`、项目内 `.agents/skills/wrap/SKILL.md`、`.pi/prompts/wrap.md` 及 `.gitignore` 的 `scratch/` 规则。
+   该脚本会确定性写入 `scripts/check_context.mjs`、`CLAUDE.md`、`tasks/BOARD.md`、项目内 `.agents/skills/wrap/SKILL.md` 及 `.gitignore` 的 `scratch/` 规则。
 3. **结合项目信息填实活文档（拒绝空占位符）**：
    - 补齐 `.gitignore` 中对应技术栈的常规忽略项（如 `node_modules/`、`.venv/`、`target/` 等）；
    - 按 `<skill-dir>/assets/spec-template.md` 为每个核心模块在 `docs/specs/<mod>.md` 创建精简事实库骨架（每份 ≤ 80 行，注明当前状态为 `规划中`）；

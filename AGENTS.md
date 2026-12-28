@@ -6,8 +6,8 @@
 
 - `core/`：唯一模板与脚手架真相源（`core/scaffold.mjs`、`core/assets/*`）。
 - `skills/`：供 `npx skills add` 扫描分发的自包含技能目录。除 `skills/litespec-init/SKILL.md` 与 `skills/litespec-adopt/SKILL.md` 直接编辑外，其余脚本与资产均由 `npm run sync` 从 `core/` 单向同步，禁止手工只改副本。
-- `bin/litespec.mjs`：独立零依赖 CLI（`init` / `adopt` / `pi-prompts`）。
-- `examples/sample-project/`：安装后的真实可运行示例项目（`scripts/check_context.mjs`、`CLAUDE.md` 与项目级 `/wrap` 均由 `npm run sync` 保持同步并纳入测试）。
+- `bin/litespec.mjs`：独立零依赖 CLI（`init` / `adopt`）。
+- `examples/sample-project/`：安装后的真实可运行示例项目（`scripts/check_context.mjs`、`CLAUDE.md` 与项目级 `.agents/skills/wrap/SKILL.md` 均由 `npm run sync` 保持同步并纳入测试）。
 - `tests/smoke.test.mjs`：端到端自动化验证（覆盖绿地初始化、老项目无损接入、示例项目验收、临时文件拦截、`--gc` 与同步一致性）。
 
 ## 修改与验收铁律
