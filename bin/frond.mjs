@@ -1,25 +1,25 @@
 #!/usr/bin/env node
 /**
- * LiteSpec standalone CLI.
+ * frond standalone CLI.
  *
  * Commands:
- *   litespec init  [dir] [--lang en|zh] [--modules a,b] [--name proj] [--force]
- *   litespec adopt [dir] [--lang en|zh] [--modules a,b] [--name proj] [--force]
+ *   frond init  [dir] [--lang en|zh] [--modules a,b] [--name proj] [--force]
+ *   frond adopt [dir] [--lang en|zh] [--modules a,b] [--name proj] [--force]
  */
 
 import path from "node:path";
 import { runScaffold } from "../core/scaffold.mjs";
 
 function printHelp() {
-  console.log(`litespec - Deterministic zero-entropy context & living module fact-base kit
+  console.log(`frond - Minimalist context & memory management kit for coding agents
 
 Usage:
-  litespec init  [dir] [--lang en|zh] [--modules a,b] [--name proj] [--force]
-  litespec adopt [dir] [--lang en|zh] [--modules a,b] [--name proj] [--force]
+  frond init  [dir] [--lang en|zh] [--modules a,b] [--name proj] [--force]
+  frond adopt [dir] [--lang en|zh] [--modules a,b] [--name proj] [--force]
 
 Examples:
-  litespec init . --lang en --modules api,storage --name linkshort
-  litespec adopt . --lang zh --modules data,engine`);
+  frond init . --lang en --modules api,storage --name linkshort
+  frond adopt . --lang zh --modules data,engine`);
 }
 
 const [cmd, ...rest] = process.argv.slice(2);
@@ -59,7 +59,7 @@ for (let i = 0; i < rest.length; i += 1) {
 const report = runScaffold({ targetDir, mode: cmd, lang, modules, projectName, force });
 const rel = (p) => path.relative(report.targetRoot, p).split(path.sep).join("/");
 console.log(
-  `LiteSpec scaffold complete (mode=${report.mode}, lang=${report.lang}, modules=[${report.modules.join(", ")}]) at ${report.targetRoot}`
+  `frond scaffold complete (mode=${report.mode}, lang=${report.lang}, modules=[${report.modules.join(", ")}]) at ${report.targetRoot}`
 );
 if (report.created.length) console.log(`  created: ${report.created.map(rel).join(", ")}`);
 if (report.updated.length) console.log(`  updated: ${report.updated.map(rel).join(", ")}`);

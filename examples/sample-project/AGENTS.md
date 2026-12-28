@@ -1,6 +1,6 @@
 # AGENTS.md
 
-`linkshort`: minimal URL shortener service (runnable reference project showing an initialized LiteSpec repository).
+`linkshort`: minimal URL shortener service (runnable reference project showing an initialized frond repository).
 
 ## Progressive Context Index (Read Only the Module You Touch)
 
@@ -18,7 +18,7 @@
   tasks/BOARD.md            -> Single-screen board (Active <= 3; cold index in tasks/history.jsonl, never auto-loaded)
 ```
 
-## LiteSpec Rules
+## frond Rules
 
 1. **Retrieve On Demand**: Read only the `docs/specs/<mod>.md` for the module you modify (plus `GLOSSARY.md` / `docs/architecture.md` when needed); never bulk-read unrelated specs.
 2. **Tiered Task Cards**: Small single-session edits need no card; multi-session or cross-module work uses one file in `tasks/active/<NNNN>-<slug>.md` listed on `tasks/BOARD.md` (`Active <= 3`). Overwrite the bottom snapshot on handoff.

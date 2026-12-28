@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * LiteSpec deterministic context-budget, anti-pollution, and living-spec guard + GC.
+ * frond deterministic context-budget, anti-pollution, and living-spec guard + GC.
  *
  * Usage:
  *   node scripts/check_context.mjs        # Read-only verification gate
@@ -32,7 +32,7 @@ const DIR_LINE_BUDGETS = [
 
 const MAX_ACTIVE_TASKS = 3;
 
-// Project-specific extra root entries (populated automatically by `litespec-adopt`).
+// Project-specific extra root entries (populated automatically by `frond-adopt`).
 const PROJECT_EXTRA_ROOT_FILES = [
   /* __EXTRA_ROOT_FILES__ */
 ];
@@ -374,6 +374,13 @@ function checkPointersAndSpecs(errors) {
     }
   }
 
+  const activeTasksDir = path.join(ROOT, "tasks", "active");
+  if (fs.existsSync(activeTasksDir)) {
+    for (const f of fs.readdirSync(activeTasksDir)) {
+      if (f.endsWith(".md")) docsToScan.push(path.join(activeTasksDir, f));
+    }
+  }
+
   const skillsDir = path.join(ROOT, ".agents", "skills");
   if (fs.existsSync(skillsDir)) {
     for (const entry of fs.readdirSync(skillsDir, { withFileTypes: true })) {
@@ -415,8 +422,25 @@ function checkPointersAndSpecs(errors) {
       if (!agentsText.includes(rel)) {
         errors.push(
           `[ORPHAN_SPEC] \`${rel}\` is not indexed in \`AGENTS.md\`. ` +
-            "Add it to the module fact-base index in `AGENTS.md` or remove the unused file."
+            "Add it to the module index in `AGENTS.md` or remove the unused file."
         );
+      }
+
+      // Bidirectional spec-to-code existence check: when a spec declares production/implemented status
+      // and its H1 header names a code path like (`src/api/`), verify that path exists once `src/` exists.
+      const specText = fs.readFileSync(path.join(specsDir, f), "utf8");
+      const firstLine = specText.replace(/\r\n/g, "\n").split("\n")[0] || "";
+      const isProduction = /(?:Status|状态)\*\*:\s*`?(?:production|已投产)`?/i.test(specText);
+      const pathMatch = firstLine.match(/\(`([A-Za-z0-9_./-]+\/)`\)/);
+      if (isProduction && pathMatch) {
+        const declaredPath = pathMatch[1].replace(/\/$/, "");
+        const topDir = declaredPath.split("/")[0];
+        if (fs.existsSync(path.join(ROOT, topDir)) && !fs.existsSync(path.join(ROOT, declaredPath))) {
+          errors.push(
+            `[STALE_SPEC_PATH] \`${rel}\` declares status=production for \`${declaredPath}/\`, which does not exist. ` +
+              "Update the spec's code path/status or remove the obsolete module doc."
+          );
+        }
       }
     }
   }
@@ -461,14 +485,14 @@ function main() {
   checkSkillsSync(errors);
 
   if (errors.length > 0) {
-    console.error("LITESPEC CONTEXT CHECK FAILED:");
+    console.error("FROND CONTEXT CHECK FAILED:");
     for (const err of errors) {
       console.error(`  - ${err}`);
     }
     process.exit(1);
   }
 
-  console.log("LITESPEC CONTEXT CHECK PASSED: budgets, root hygiene, specs index, pointers, and skills OK.");
+  console.log("FROND CONTEXT CHECK PASSED: budgets, root hygiene, specs index, pointers, and skills OK.");
 }
 
 main();

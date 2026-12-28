@@ -17,7 +17,7 @@
   tasks/BOARD.md            -> 单屏工程看板（Active<=3；冷历史在 tasks/history.jsonl，平时不读）
 ```
 
-## LiteSpec 规范（请勿删改框架结构）
+## frond 规范（请勿删改框架结构）
 
 1. **检索优先、按需加载**：改哪个模块就只读对应 `docs/specs/<mod>.md`（及必要时的 `GLOSSARY.md` / `docs/architecture.md`），不通读无关模块文档。
 2. **任务分级建卡**：小改动直接干活不建卡；跨会话或跨模块任务在 `tasks/active/<NNNN>-<slug>.md` 建单卡（仅 4 段：目标 / 非目标 / 验收标准 / 当前快照与下次第一步）并在 `tasks/BOARD.md` 挂号（`Active ≤ 3`）；未结项时覆盖更新底部快照，不无限追加日记。

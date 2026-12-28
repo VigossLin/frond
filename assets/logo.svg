@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-label="frond logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0A1F1A" />
+      <stop offset="100%" stop-color="#0E2E26" />
+    </linearGradient>
+    <radialGradient id="glow" cx="55%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="leafMain" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#059669" />
+      <stop offset="55%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#6EE7B7" />
+    </linearGradient>
+    <linearGradient id="leafLight" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#A7F3D0" />
+    </linearGradient>
+    <linearGradient id="stem" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0%" stop-color="#34D399" />
+      <stop offset="100%" stop-color="#D1FAE5" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded icon container (high contrast on both GitHub Light and Dark themes) -->
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#bg)" stroke="#10B981" stroke-opacity="0.28" stroke-width="1.5" />
+  <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#glow)" />
+
+  <!-- Lower-left & lower-right pinnae (largest pair) -->
+  <path d="M55 88 C39 87 28 79 25 70 C36 70 49 76 56 84 Z" fill="url(#leafMain)" opacity="0.92" />
+  <path d="M59 86 C75 88 90 83 97 74 C86 72 71 75 60 82 Z" fill="url(#leafMain)" />
+
+  <!-- Second pair -->
+  <path d="M59 73 C44 71 34 63 32 54 C43 55 54 61 60 69 Z" fill="url(#leafMain)" opacity="0.95" />
+  <path d="M62 71 C77 72 91 66 98 58 C87 56 73 60 63 67 Z" fill="url(#leafLight)" opacity="0.92" />
+
+  <!-- Third pair -->
+  <path d="M64 58 C51 56 43 49 41 41 C51 42 60 47 65 55 Z" fill="url(#leafLight)" opacity="0.94" />
+  <path d="M67 56 C80 57 91 51 96 44 C86 43 75 46 68 53 Z" fill="url(#leafLight)" />
+
+  <!-- Fourth pair -->
+  <path d="M69 44 C59 42 53 36 52 30 C60 31 66 36 70 41 Z" fill="url(#leafLight)" opacity="0.96" />
+  <path d="M72 43 C82 43 90 38 93 33 C85 32 77 35 73 40 Z" fill="url(#leafLight)" />
+
+  <!-- Crown tip leaflet -->
+  <path d="M73 33 C72 25 77 18 85 16 C85 24 81 30 75 34 Z" fill="#A7F3D0" />
+
+  <!-- Central rachis / spine (AGENTS.md progressive trunk) -->
+  <path d="M47 108 C54 88 61 62 75 31" fill="none" stroke="url(#stem)" stroke-width="3.2" stroke-linecap="round" />
+</svg>

@@ -20,7 +20,7 @@ function runNode(scriptPath, args = [], cwd = ROOT) {
 test("skills/ copies are byte-identical to core/ and frontmatter has no unquoted YAML colons", () => {
   const out = runNode(path.join(ROOT, "scripts", "sync_skills.mjs"), ["--check"]);
   assert.match(out, /SKILL SYNC CHECK PASSED/);
-  for (const name of ["litespec-init", "litespec-adopt", "wrap"]) {
+  for (const name of ["frond-init", "frond-adopt", "wrap"]) {
     const text = fs.readFileSync(path.join(ROOT, "skills", name, "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
     const fm = text.split("---", 3)[1] || "";
     for (const line of fm.trim().split("\n")) {
@@ -33,13 +33,12 @@ test("skills/ copies are byte-identical to core/ and frontmatter has no unquoted
   }
 });
 
-test("self-contained litespec-init (--lang en) passes check_context IMMEDIATELY with zero AI edits, plus red/green & --gc", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "litespec-init-en-"));
+test("self-contained frond-init (--lang en) passes check_context IMMEDIATELY with zero AI edits, plus red/green & --gc", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "frond-init-en-"));
   try {
-    const skillScaffold = path.join(ROOT, "skills", "litespec-init", "scripts", "scaffold.mjs");
+    const skillScaffold = path.join(ROOT, "skills", "frond-init", "scripts", "scaffold.mjs");
     runNode(skillScaffold, [tmp, "--mode", "init", "--lang", "en", "--modules", "api,storage", "--name", "demo-svc"]);
 
-    // All locked template files must exist immediately without any LLM generation
     for (const rel of [
       "AGENTS.md",
       "CLAUDE.md",
@@ -60,9 +59,9 @@ test("self-contained litespec-init (--lang en) passes check_context IMMEDIATELY 
     assert.match(agents, /docs\/specs\/api\.md/);
     assert.match(agents, /docs\/specs\/storage\.md/);
 
-    // Must pass check_context IMMEDIATELY out of the box (zero AI required)
+    // Passes check_context IMMEDIATELY out of the box (zero AI required)
     const passOut = runNode(path.join(tmp, "scripts", "check_context.mjs"), [], tmp);
-    assert.match(passOut, /LITESPEC CONTEXT CHECK PASSED/);
+    assert.match(passOut, /FROND CONTEXT CHECK PASSED/);
 
     // Scratchpad file is allowed
     fs.mkdirSync(path.join(tmp, "scratch"), { recursive: true });
@@ -79,20 +78,35 @@ test("self-contained litespec-init (--lang en) passes check_context IMMEDIATELY 
     assert.throws(() => runNode(path.join(tmp, "scripts", "check_context.mjs"), [], tmp));
     fs.unlinkSync(path.join(tmp, "docs", "specs", "orphan.md"));
 
+    // Dangling pointer inside an active task card must FAIL
+    const badCard = path.join(tmp, "tasks", "active", "0001-bad.md");
+    fs.writeFileSync(badCard, "# [0001] Bad\n\nSee `docs/specs/nonexistent.md`.\n", "utf8");
+    assert.throws(() => runNode(path.join(tmp, "scripts", "check_context.mjs"), [], tmp));
+    fs.unlinkSync(badCard);
+
+    // Production spec pointing to missing src/<mod>/ when src/ exists must FAIL
+    fs.mkdirSync(path.join(tmp, "src", "storage"), { recursive: true });
+    const apiSpecPath = path.join(tmp, "docs", "specs", "api.md");
+    const origApiSpec = fs.readFileSync(apiSpecPath, "utf8");
+    fs.writeFileSync(apiSpecPath, origApiSpec.replace("`planned`", "`production`"), "utf8");
+    assert.throws(() => runNode(path.join(tmp, "scripts", "check_context.mjs"), [], tmp));
+    fs.mkdirSync(path.join(tmp, "src", "api"), { recursive: true });
+    runNode(path.join(tmp, "scripts", "check_context.mjs"), [], tmp);
+
     // --gc cleans scratch/ and passes
     const gcOut = runNode(path.join(tmp, "scripts", "check_context.mjs"), ["--gc"], tmp);
     assert.match(gcOut, /GC CLEANED 1 item\(s\): scratch\/demo_probe\.js/);
-    assert.match(gcOut, /LITESPEC CONTEXT CHECK PASSED/);
+    assert.match(gcOut, /FROND CONTEXT CHECK PASSED/);
     assert.ok(!fs.existsSync(path.join(tmp, "scratch")));
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
 
-test("self-contained litespec-init (--lang zh) stamps locked Chinese templates and passes immediately", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "litespec-init-zh-"));
+test("self-contained frond-init (--lang zh) stamps locked Chinese templates and passes immediately", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "frond-init-zh-"));
   try {
-    const skillScaffold = path.join(ROOT, "skills", "litespec-init", "scripts", "scaffold.mjs");
+    const skillScaffold = path.join(ROOT, "skills", "frond-init", "scripts", "scaffold.mjs");
     runNode(skillScaffold, [tmp, "--mode", "init", "--lang", "zh", "--modules", "auth,billing", "--name", "shop-api"]);
 
     const agents = fs.readFileSync(path.join(tmp, "AGENTS.md"), "utf8");
@@ -104,7 +118,7 @@ test("self-contained litespec-init (--lang zh) stamps locked Chinese templates a
     assert.match(authSpec, /模块事实库：Auth/);
 
     const passOut = runNode(path.join(tmp, "scripts", "check_context.mjs"), [], tmp);
-    assert.match(passOut, /LITESPEC CONTEXT CHECK PASSED/);
+    assert.match(passOut, /FROND CONTEXT CHECK PASSED/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
@@ -113,11 +127,11 @@ test("self-contained litespec-init (--lang zh) stamps locked Chinese templates a
 test("examples/sample-project passes its own check_context guard cleanly", () => {
   const exampleDir = path.join(ROOT, "examples", "sample-project");
   const out = runNode(path.join(exampleDir, "scripts", "check_context.mjs"), [], exampleDir);
-  assert.match(out, /LITESPEC CONTEXT CHECK PASSED/);
+  assert.match(out, /FROND CONTEXT CHECK PASSED/);
 });
 
-test("litespec-adopt non-destructively preserves existing files and auto-whitelists legacy root entries", () => {
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "litespec-adopt-"));
+test("frond-adopt non-destructively preserves existing files and auto-whitelists legacy root entries", () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "frond-adopt-"));
   try {
     fs.writeFileSync(path.join(tmp, "legacy.config.yaml"), "port: 8080\n", "utf8");
     fs.mkdirSync(path.join(tmp, "migrations"), { recursive: true });
@@ -125,19 +139,16 @@ test("litespec-adopt non-destructively preserves existing files and auto-whiteli
     fs.writeFileSync(path.join(tmp, ".gitignore"), "dist/\n", "utf8");
     fs.writeFileSync(path.join(tmp, "CLAUDE.md"), "# Existing custom CLAUDE\n", "utf8");
 
-    const skillScaffold = path.join(ROOT, "skills", "litespec-adopt", "scripts", "scaffold.mjs");
+    const skillScaffold = path.join(ROOT, "skills", "frond-adopt", "scripts", "scaffold.mjs");
     runNode(skillScaffold, [tmp, "--mode", "adopt", "--lang", "en", "--modules", "core,worker"]);
 
-    // Must NOT overwrite existing CLAUDE.md
     assert.equal(fs.readFileSync(path.join(tmp, "CLAUDE.md"), "utf8"), "# Existing custom CLAUDE\n");
-    // Must append scratch/ while preserving dist/
     const gi = fs.readFileSync(path.join(tmp, ".gitignore"), "utf8");
     assert.match(gi, /dist\//);
     assert.match(gi, /scratch\//);
 
-    // Must pass check_context immediately with zero manual edits
     const out = runNode(path.join(tmp, "scripts", "check_context.mjs"), [], tmp);
-    assert.match(out, /LITESPEC CONTEXT CHECK PASSED/);
+    assert.match(out, /FROND CONTEXT CHECK PASSED/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

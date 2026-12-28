@@ -1,18 +1,19 @@
 {
-  "name": "litespec",
+  "name": "frond",
   "version": "0.1.0",
   "description": "Minimalist context & memory management for coding agents.",
   "type": "module",
   "license": "MIT",
-  "homepage": "https://github.com/VigossLin/litespec",
+  "homepage": "https://github.com/VigossLin/frond",
   "repository": {
     "type": "git",
-    "url": "https://github.com/VigossLin/litespec.git"
+    "url": "https://github.com/VigossLin/frond.git"
   },
   "bin": {
-    "litespec": "./bin/litespec.mjs"
+    "frond": "./bin/frond.mjs"
   },
   "files": [
+    "assets/",
     "bin/",
     "core/",
     "skills/",
@@ -36,6 +37,6 @@
     "codex",
     "opencode",
     "cursor",
-    "litespec"
+    "frond"
   ]
 }

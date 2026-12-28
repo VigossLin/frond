@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Deterministic LiteSpec scaffolder (self-contained inside both `core/` and installed skills).
+ * Deterministic frond scaffolder (self-contained inside both `core/` and installed skills).
  *
- * Stamps out the ENTIRE standardized LiteSpec document & guard skeleton in EN or ZH,
+ * Stamps out the ENTIRE standardized frond document & guard skeleton in EN or ZH,
  * so structure, headings, and rules stay 100% consistent regardless of which LLM fills slots.
  *
  * Usage:
@@ -25,7 +25,7 @@ function resolveAssetsDir() {
       return dir;
     }
   }
-  throw new Error(`Unable to locate LiteSpec assets directory relative to ${__dirname}`);
+  throw new Error(`Unable to locate frond assets directory relative to ${__dirname}`);
 }
 
 const DEFAULT_ROOT_FILES = new Set([
@@ -173,7 +173,7 @@ function writeIfAllowed(targetPath, content, force, report) {
 
 function ensureScratchGitignore(targetRoot, report) {
   const gitignorePath = path.join(targetRoot, ".gitignore");
-  const block = "\n# LiteSpec ephemeral scratchpad (throwaway demos, probes, debug outputs)\nscratch/\n";
+  const block = "\n# frond ephemeral scratchpad (throwaway demos, probes, debug outputs)\nscratch/\n";
   if (!fs.existsSync(gitignorePath)) {
     fs.writeFileSync(gitignorePath, block.trimStart(), "utf8");
     report.created.push(gitignorePath);
@@ -368,7 +368,7 @@ if (isDirectRun) {
   const report = runScaffold(opts);
   const rel = (p) => path.relative(report.targetRoot, p).split(path.sep).join("/");
   console.log(
-    `LiteSpec scaffold complete (mode=${report.mode}, lang=${report.lang}, modules=[${report.modules.join(", ")}]) at ${report.targetRoot}`
+    `frond scaffold complete (mode=${report.mode}, lang=${report.lang}, modules=[${report.modules.join(", ")}]) at ${report.targetRoot}`
   );
   if (report.created.length) console.log(`  created: ${report.created.map(rel).join(", ")}`);
   if (report.updated.length) console.log(`  updated: ${report.updated.map(rel).join(", ")}`);

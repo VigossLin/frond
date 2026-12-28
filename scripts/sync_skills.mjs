@@ -20,7 +20,7 @@ const CHECK_ONLY = process.argv.includes("--check");
 const LANG_TEMPLATES = ["AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "architecture.md", "BOARD.md", "spec.md"];
 
 const SYNC_PAIRS = [];
-for (const skill of ["litespec-init", "litespec-adopt"]) {
+for (const skill of ["frond-init", "frond-adopt"]) {
   SYNC_PAIRS.push(["core/scaffold.mjs", `skills/${skill}/scripts/scaffold.mjs`]);
   for (const shared of ["check_context.mjs", "wrap-SKILL.md"]) {
     SYNC_PAIRS.push([`core/assets/${shared}`, `skills/${skill}/assets/${shared}`]);

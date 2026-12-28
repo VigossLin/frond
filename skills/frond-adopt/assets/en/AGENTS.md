@@ -17,7 +17,7 @@
   tasks/BOARD.md            -> Single-screen board (Active <= 3; cold index in tasks/history.jsonl, never auto-loaded)
 ```
 
-## LiteSpec Rules (Do Not Remove)
+## frond Rules (Do Not Remove)
 
 1. **Retrieve On Demand**: Read only `docs/specs/<mod>.md` for the module you modify (plus `GLOSSARY.md` / `docs/architecture.md` when needed); never bulk-read unrelated specs.
 2. **Tiered Task Cards**: Small single-session edits need no card; multi-session or cross-module work uses one file in `tasks/active/<NNNN>-<slug>.md` (4 sections: Objective / Non-Goals / Acceptance Criteria / Current Snapshot & Next Step) listed on `tasks/BOARD.md` (`Active <= 3`). Overwrite the bottom snapshot on handoff.
