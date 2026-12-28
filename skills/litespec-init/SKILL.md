@@ -1,6 +1,6 @@
 ---
 name: litespec-init
-description: Initialize a greenfield repository using LiteSpec's locked EN/ZH deterministic templates and strict slot-filling.
+description: Initialize a greenfield repository with LiteSpec locked templates (--lang en default, --lang zh for Chinese) and strict slot-filling.
 disable-model-invocation: true
 ---
 
@@ -8,15 +8,21 @@ disable-model-invocation: true
 
 Bootstrap a blank or new repository with **LiteSpec's locked deterministic template skeleton** (`AGENTS.md`, `CLAUDE.md`, `GLOSSARY.md`, `docs/architecture.md`, `docs/specs/<mod>.md`, `tasks/BOARD.md`, `scripts/check_context.mjs`, `.agents/skills/wrap/SKILL.md`).
 
-**Anti-Drift Principle**: NEVER invent your own document layout or rewrite the LiteSpec rules from scratch. Stamp out the locked EN/ZH templates first via `scaffold.mjs`, then ONLY fill the `<!-- FILL: ... -->` slots in place.
+**Anti-Drift Principle**: NEVER invent your own document layout or rewrite the LiteSpec rules from scratch. Stamp out the locked template first via `scaffold.mjs`, then ONLY fill the `<!-- FILL: ... -->` slots in place.
+
+## Language Selection (`--lang`)
+
+- Parse `--lang en` or `--lang zh` from the user's invocation arguments.
+- **Default when omitted**: `--lang en` (English).
+- All generated templates, slot values, and follow-up questions follow the selected `--lang`.
 
 ## Steps
 
-1. **Gather Minimal Inputs**: If not already stated in the user's message, ask once concisely for:
+1. **Gather Minimal Project Inputs**: If the user ran bare `litespec-init` (or `litespec-init --lang zh`) without a project description, ask once concisely (in the selected `--lang`) for:
    - Project name & 1-sentence goal
-   - Primary language/tech stack
+   - Primary language / tech stack
    - 2–5 initial module slugs (e.g. `api,storage`)
-2. **Stamp Out the Locked Template Skeleton**: Pick `--lang zh` if the user communicates in Chinese, otherwise `--lang en`, and run the bundled script relative to this skill directory:
+2. **Stamp Out the Locked Template Skeleton**: Run the bundled script relative to this skill directory:
    ```bash
    node <skill-dir>/scripts/scaffold.mjs . --mode init --lang <en|zh> --modules <m1,m2,...> --name <project-name>
    ```

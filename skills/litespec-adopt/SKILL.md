@@ -1,6 +1,6 @@
 ---
 name: litespec-adopt
-description: Non-destructively adopt LiteSpec's locked EN/ZH templates into an existing codebase by scanning code to fill real living specs.
+description: Non-destructively adopt LiteSpec locked templates (--lang en default, --lang zh for Chinese) into an existing codebase.
 disable-model-invocation: true
 ---
 
@@ -8,14 +8,18 @@ disable-model-invocation: true
 
 Onboard an existing repository into **LiteSpec** with **zero edits to existing business code**, zero clobbering of existing files, and locked template consistency.
 
-**Anti-Drift Principle**: Stamp out the locked EN/ZH templates via `scaffold.mjs --mode adopt`, then ONLY fill `<!-- FILL: ... -->` slots with facts verified from real source code — never invent a custom doc layout or modify business logic.
+**Anti-Drift Principle**: Stamp out the locked template via `scaffold.mjs --mode adopt`, then ONLY fill `<!-- FILL: ... -->` slots with facts verified from real source code — never invent a custom doc layout or modify business logic.
+
+## Language Selection (`--lang`)
+
+- If the user passes `--lang en` or `--lang zh`, always honor it explicitly.
+- If `--lang` is omitted: default to `--lang en` (or use `--lang zh` only if the repository's existing docs like `README.md` / `AGENTS.md` are clearly written in Chinese).
 
 ## Steps
 
 1. **Read-Only Codebase Discovery First**:
    - Inspect root manifests (`package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod`, `Makefile`, `README.md`, existing `AGENTS.md`/`CLAUDE.md`).
    - Identify 2–6 real module slugs, their actual code paths, seams, and real test commands.
-   - Detect repo documentation language (`zh` if existing docs/user are Chinese, else `en`).
 2. **Run Non-Destructive Deterministic Scaffolder**: Execute relative to this skill directory:
    ```bash
    node <skill-dir>/scripts/scaffold.mjs . --mode adopt --lang <en|zh> --modules <m1,m2,...> --name <project-name>
