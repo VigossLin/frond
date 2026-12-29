@@ -1,6 +1,6 @@
 # Architecture & Module Topology
 
-Maintains global module topology, seams, and hard invariants. Per-module interfaces and gotchas live in `docs/specs/<mod>.md`.
+Maintains global module topology, seams, and hard invariants. Per-module invariants, gotchas, and verification live in `docs/specs/<mod>.md`.
 
 ## Module Topology
 

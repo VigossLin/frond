@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Initialize a New Project (`frond-init`)
 
-Bootstrap a blank or new repository with **frond's locked deterministic template skeleton** (`AGENTS.md`, `CLAUDE.md`, `GLOSSARY.md`, `docs/architecture.md`, `docs/specs/<mod>.md`, `tasks/BOARD.md`, `scripts/check_context.mjs`, `.agents/skills/wrap/SKILL.md`).
+Bootstrap a blank or new repository with **frond's locked deterministic template skeleton** (`AGENTS.md`, `CLAUDE.md`, `GLOSSARY.md`, `docs/architecture.md`, `docs/specs/<mod>.md`, `tasks/active/`, `scripts/check_context.mjs`, `.agents/skills/wrap/SKILL.md`, and zero-side-effect `.claude/settings.json` pre-edit spec hint hook).
 
 **Anti-Drift Principle**: NEVER invent your own document layout or rewrite the frond rules from scratch. Stamp out the locked template first via `scaffold.mjs`, then ONLY fill the `<!-- FILL: ... -->` slots in place.
 
@@ -27,12 +27,11 @@ Bootstrap a blank or new repository with **frond's locked deterministic template
    node <skill-dir>/scripts/scaffold.mjs . --mode init --lang <en|zh> --modules <m1,m2,...> --name <project-name>
    ```
 3. **Strict In-Place Slot Filling Only**:
-   - Replace every `<!-- FILL: ... -->` marker across `AGENTS.md`, `GLOSSARY.md`, `docs/architecture.md`, and each `docs/specs/<mod>.md` with concise, concrete facts for this project.
-   - **Keep all section headings, tables, and the 5 frond rules verbatim** (no freestyle restructuring or fluff).
+   - Replace every `<!-- FILL: ... -->` marker across `AGENTS.md`, `GLOSSARY.md`, `docs/architecture.md`, and each `docs/specs/<mod>.md` with concise, concrete facts (focus specs on invariants, gotchas, and verification — never mirror raw code).
+   - **Keep all section headings, tables, and the 6 frond rules verbatim** (no freestyle restructuring or fluff).
    - Append stack-specific ignore entries to `.gitignore` (e.g., `node_modules/`, `.venv/`, `target/`).
 4. **Verify Zero Leftover Slots & Green Guard**:
-   - Confirm zero `<!-- FILL:` markers remain in the repository.
-   - Run `node scripts/check_context.mjs --gc` until `FROND CONTEXT CHECK PASSED`.
-   - If not yet a Git repo, run `git init -b main`. Report created files and ask whether to make the initial commit.
+   - Run `node scripts/check_context.mjs --gc --mark-wrapped` until `FROND CONTEXT CHECK PASSED` (this enforces zero leftover `<!-- FILL:` slots and initializes the wrap watermark).
+   - Report created files cleanly (works both with and without Git; if in a Git repo, ask whether to make the initial commit).
 
-**Done when**: Every `<!-- FILL: ... -->` slot is filled without altering the locked template structure, and `node scripts/check_context.mjs` passes cleanly.
+**Done when**: Every `<!-- FILL: ... -->` slot is filled without altering the locked template structure, and `node scripts/check_context.mjs --mark-wrapped` passes cleanly.

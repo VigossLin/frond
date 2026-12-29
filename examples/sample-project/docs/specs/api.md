@@ -1,21 +1,16 @@
-# Module Fact-Base: Api (`src/api/`)
+# Module Spec: Api (`src/api/`)
 
-## 1. Purpose & Current State
+## 1. Scope & Seam
 - **Status**: `production`
 - **Responsibility**: Expose HTTP endpoints for creating short links, serving 302 redirects, and health checks.
+- **Key Seam**: HTTP handler layer depends strictly on the injected `LinkStore` seam (never imports SQLite directly).
 
-## 2. Public Interface & Seams
-- `POST /api/links`: Accepts `{ targetUrl, expiresAt? }`, validates `http/https` URL, returns `201 { shortCode, shortUrl }`.
-- `GET /:shortCode`: Returns `302 Location: <targetUrl>` and records a **RedirectHit** asynchronously; returns `404` when missing or expired.
-- `GET /healthz`: Returns `200 { ok: true }`.
-
-## 3. Constraints & Gotchas
+## 2. Invariants & Principles (Not Obvious From Code)
 - Reject `javascript:`, `data:`, and private-network SSRF targets; enforce max URL length of 2048 bytes.
-- Never block `302` redirect responses on synchronous hit-counter writes.
+- Never block `302` redirect responses on synchronous **RedirectHit** counter writes.
 
-## 4. Dependencies
-- **Upstream**: `Storage` (injected via `LinkStore` seam).
-- **Downstream Callers**: Public clients and reverse proxy.
+## 3. Known Gotchas & Traps
+- Treat expired links identically to missing links (`404`) so redirect behavior does not leak historical link existence.
 
-## 5. Verification Command
+## 4. Verification
 - `node scripts/check_context.mjs` (replace with your real test command in production repos)

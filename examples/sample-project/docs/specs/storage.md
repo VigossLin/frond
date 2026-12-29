@@ -1,23 +1,16 @@
-# Module Fact-Base: Storage (`src/storage/`)
+# Module Spec: Storage (`src/storage/`)
 
-## 1. Purpose & Current State
+## 1. Scope & Seam
 - **Status**: `production`
 - **Responsibility**: Generate collision-free **ShortCode** values and persist **ShortLink** records and **RedirectHit** counts.
+- **Key Seam**: `LinkStore` interface (`SqliteLinkStore` in production via WAL mode — see `docs/adr/0001-sqlite-for-local-state.md`; `MemoryLinkStore` in unit tests).
 
-## 2. Public Interface & Seams
-- **Seam `LinkStore`**:
-  - `create(targetUrl, expiresAt) -> ShortLink`
-  - `findByCode(shortCode) -> ShortLink | null`
-  - `incrementHit(shortCode) -> void`
-- **Adapters**: `SqliteLinkStore` (production), `MemoryLinkStore` (tests).
-
-## 3. Constraints & Gotchas
+## 2. Invariants & Principles (Not Obvious From Code)
 - Retry up to 3 times on **ShortCode** collision; never silently overwrite an existing mapping.
 - Store and compare all `expiresAt` timestamps strictly in UTC ISO-8601 / UTC epoch milliseconds.
 
-## 4. Dependencies
-- **Upstream**: Local single-file SQLite in WAL mode (see `docs/adr/0001-sqlite-for-local-state.md`).
-- **Downstream Callers**: `Api` module.
+## 3. Known Gotchas & Traps
+- SQLite WAL mode requires single-node deployment; do not assume multi-writer cluster safety without revisiting `docs/adr/0001-sqlite-for-local-state.md`.
 
-## 5. Verification Command
+## 4. Verification
 - `node scripts/check_context.mjs`

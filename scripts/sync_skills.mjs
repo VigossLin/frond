@@ -17,7 +17,7 @@ const ROOT = path.resolve(__dirname, "..");
 
 const CHECK_ONLY = process.argv.includes("--check");
 
-const LANG_TEMPLATES = ["AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "architecture.md", "BOARD.md", "spec.md"];
+const LANG_TEMPLATES = ["AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "architecture.md", "spec.md"];
 
 const SYNC_PAIRS = [];
 for (const skill of ["frond-init", "frond-adopt"]) {

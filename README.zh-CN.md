@@ -15,7 +15,7 @@
   <img src="https://img.shields.io/badge/Standard-Agent%20Skills-111827?style=flat-square" alt="Agent Skills Standard" />
   <img src="https://img.shields.io/badge/Node-%3E%3D20-339933?style=flat-square&logo=node.js&logoColor=white" alt="Node >= 20" />
   <img src="https://img.shields.io/badge/Dependencies-0-0ea5e9?style=flat-square" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/Storage-Pure%20Git%20Markdown-f97316?style=flat-square&logo=git&logoColor=white" alt="Pure Git Markdown" />
+  <img src="https://img.shields.io/badge/Storage-Pure%20Markdown-f97316?style=flat-square" alt="Pure Markdown" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -32,18 +32,18 @@
 
 ## 核心功能与特性
 
-- **跨会话、跨 Agent、跨设备记忆同步**：纯 Git Markdown 存储，单项目下任意会话、任意 Agent 与多台设备无缝共享和同步上下文，无本地数据库或后台服务负担。
-- **渐进式披露，节省 Token**：如蕨叶（frond）般以纤细主脉 `AGENTS.md` 索引全局，每次任务仅按需展开相关模块的文档，避免一次性通读整仓。
-- **任务追踪与一键归档清理**：记录进行中的任务状态，验收后一键清理临时文件、同步模块现状并将旧任务归档删卡，防止项目文档无限膨胀。
-- **极致轻量与克制**：借鉴 OpenSpec 核心思想并做大幅精简，内置固定结构的中英文双语模板，不同模型初始化产出一致。
-- **兼容主流生态，不绑架开发习惯**：原生适配 Codex、Claude Code、Antigravity、OpenCode、Cursor、Gemini CLI、Pi 等常见 Agent，平时照常自然语言开发。
+- **跨会话、跨 Agent、跨设备记忆**：纯 Markdown 存在项目目录内，放进 Git 即自动同步给任意 Agent、团队与设备，脱离 Git 在普通文件夹里同样完整可用，无本地数据库或后台服务负担。
+- **完整四步防腐烂记忆闭环**：启动加载纤细索引（`AGENTS.md` ≤ 80 行）→ 对话中即时落盘用户纠偏、偏好与踩坑 → 水位线驱动的 `/wrap` 随时消化上次整理以来的全部变动、提炼经验并主动删减矛盾旧规。
+- **渐进式披露 + 零副作用编辑前提醒**：如蕨叶（frond）般以主脉索引全局，模块文档 `docs/specs/<mod>.md` 只写代码看不出来的原则、坑点与验证方式；默认静默配置零副作用的 Claude Code 编辑前提醒钩子（`.claude/settings.json`，永不拦截、每会话每模块仅提示 1 次）。
+- **完全由 Agent 维护的任务记忆（无人工看板）**：跨会话任务以独立卡片存于 `tasks/active/`（最多 3 张，多会话并行零撞车）；结项时 `/wrap` 写 1 行冷摘要到 `tasks/history.jsonl` 并删卡。
+- **兼容主流生态，不绑架开发习惯**：原生适配 Claude Code、Codex、Antigravity、OpenCode、Cursor、Gemini CLI、Pi 等常见 Agent，平时照常自然语言开发。
 
 ---
 
 ## 30 秒快速上手
 
 > [!NOTE]
-> 环境要求：**Node.js >= 20**（跨 Windows / macOS / Linux，适用于 Python / TypeScript / Go / Rust / Java 等任意技术栈）。完整初始化后的仓库结构可直接查看 [`examples/sample-project/`](./examples/sample-project/)。
+> 环境要求：**Node.js >= 20**（跨 Windows / macOS / Linux，适用于 Python / TypeScript / Go / Rust / Java 等任意技术栈）。完整初始化后的目录结构可直接查看 [`examples/sample-project/`](./examples/sample-project/)。
 
 ### 第 1 步：一键安装全部 3 个全局 Skill
 
@@ -78,7 +78,7 @@ npx skills@latest add ./path/to/frond -g
 |---|---|---|---|
 | 空白新项目初始化 | `/frond-init` | `$frond-init` | `/skill:frond-init` |
 | 存量老项目接入 | `/frond-adopt` | `$frond-adopt` | `/skill:frond-adopt` |
-| 验收后一键收尾提交 | `/wrap` | `$wrap` | `/skill:wrap` |
+| 记忆整理、清理与收尾 | `/wrap` | `$wrap` | `/skill:wrap` |
 
 </details>
 
@@ -89,15 +89,16 @@ npx skills@latest add ./path/to/frond -g
   /frond-init            # 默认英文模板
   /frond-init --lang zh  # 中文模板
   ```
-  Agent 会先简短确认项目目标、技术栈与首批模块，再由内置脚本落盘固定模板骨架、原地填充 `<!-- FILL: ... -->` 槽位，并跑通 `node scripts/check_context.mjs`。
-- **存量老项目**（零覆盖、不改业务代码，自动扫描已有代码生成首版模块文档）：
+  Agent 会先简短确认项目目标、技术栈与首批模块，再由内置脚本落盘固定模板骨架与零副作用提醒钩子、原地填充 `<!-- FILL: ... -->` 槽位，并跑通 `node scripts/check_context.mjs --mark-wrapped`。
+- **存量老项目**（零覆盖、不改业务代码，自动扫描已有代码生成高信号模块文档）：
   ```text
   /frond-adopt           # 默认英文（若老项目文档已是中文则自动沿用中文）
   /frond-adopt --lang zh # 显式指定中文模板
   ```
-- **验收后一键收尾**（基于仓库实际状态扫描：单任务完成随时跑，或多个并行会话结束后一次性跑均可）：
+- **随时整理记忆与收尾**（单任务完成、多个并行会话结束后一次性跑，或挂定时任务跑均可；加 `--no-commit` 可跳过 Git 提交）：
   ```text
   /wrap
+  /wrap --no-commit
   ```
 
 <details>
@@ -114,14 +115,14 @@ npx github:VigossLin/frond adopt <目标目录> --lang zh --modules core,worker
 
 ## 为什么需要 frond
 
-### 1. 任务做多了以后，旧文档会污染搜索与上下文
-把已完成任务堆在 `archive/` 目录或不断追加长日志，几个月后全仓检索满屏过时噪音。`frond` 只保留最多 3 张活跃任务卡；结项时把有效结论合入对应模块文档，往冷台账 `tasks/history.jsonl` 写 1 行带 `[NNNN]` Git 锚点的记录，并**直接删除旧任务卡**（完整历史由 Git 永久保存，随时 `git log --grep="[0001]"` 溯源）。
+### 1. 没有水位线与主动瘦身，记忆会越攒越脏、互相打架
+把旧任务堆进 `archive/` 或只增不删地记笔记，很快就会污染检索、充满过时矛盾规则。`frond` 在平时对话里随时将纠偏与偏好即时落盘，并用极轻的本地水位线（`tasks/.frond-state.json`，有 Git 结合提交历史，无 Git 靠纯文件指纹）记住上次整理状态——无论隔了多久、中间提交了多少次，跑一次 `/wrap` 就能零遗漏消化全部变动、消除矛盾并归档删卡。
 
-### 2. 文档太长浪费 Token，不写文档模型又容易瞎猜
-几百行的 `AGENTS.md` 每轮对话都在消耗注意力；完全不写规范模型又只能凭印象猜测。`frond` 采用两层渐进式披露：根 `AGENTS.md`（≤ 80 行）只放总览与索引，各模块在 `docs/specs/<mod>.md`（≤ 80 行）里只记录当前现状，改哪个模块就只读哪个模块。
+### 2. 照抄代码摘要浪费 Token，只写“代码看不出来的真相”才提分
+几百行的 `AGENTS.md` 或自动抄出来的函数清单每轮都在稀释模型注意力。`frond` 采用两层渐进式披露：根 `AGENTS.md`（≤ 80 行）放项目原则、个人偏好与索引，各模块 `docs/specs/<mod>.md`（≤ 80 行）只记录边界、红线、已知坑点与验证方式，改哪个模块就按需展开哪个模块。
 
-### 3. 临时 Demo 与调试脚本容易散落全仓
-Agent 写的一次性 `demo_test.py`、`tmp_probe.js` 常遗留在根目录和 `src/` 里误导后续会话。`frond` 约定临时文件全部放入 `.gitignore` 的 `scratch/`，由零依赖脚本 `node scripts/check_context.mjs` 检查行数预算、根目录整洁、死链（含活跃任务卡）、已投产模块的过期路径与临时文件泄漏，并支持 `--gc` 一键清理。
+### 3. 临时 Demo、未填占位符与死链容易悄悄污染目录
+Agent 写的一次性 `demo_test.py`、`probe_api.js` 常遗留在项目里误导后续会话。`frond` 将临时文件隔离在 `.gitignore` 的 `scratch/`，由零依赖脚本 `node scripts/check_context.mjs` 守卫行数预算、未填槽位、死链（含具体源码与 ADR 路径）、已投产模块的过期路径与临时文件泄漏，并支持 `--gc` 清理与零副作用编辑前提醒。
 
 ### 4. 让模型现场自由发挥容易“千人千面”
 不同强弱的模型从零编写规范，结构五花八门且容易漏条款。`frond` 内置锁定的中英文双套标准模板，先由确定性脚本铺好完整骨架，模型仅在 `<!-- FILL: ... -->` 槽位里填写真实项目信息，保证产出高度稳定。
@@ -134,9 +135,9 @@ Agent 写的一次性 `demo_test.py`、`tmp_probe.js` 常遗留在根目录和 `
 
 | 技能 | 适用场景 | 参数 | 做什么 |
 |---|---|---|---|
-| [`frond-init`](./skills/frond-init/SKILL.md) | 空白新项目初始化 | `[--lang en\|zh]` *（默认 `en`）* | 落盘固定模板骨架 + 仅原地填充业务槽位 + 跑通守卫检查 |
-| [`frond-adopt`](./skills/frond-adopt/SKILL.md) | 存量老项目接入 | `[--lang en\|zh]` *（默认 `en` 或沿用原语言）* | 只读扫描代码 + 零覆盖落盘（自动识别老项目根目录白名单）+ 生成模块现状文档 |
-| [`wrap`](./skills/wrap/SKILL.md) | 验收后一键收尾 | *（无参数，基于仓库状态）* | 扫描真实改动（单任务或并行多会话后一次性跑均可）：清 `scratch/`、同步变动模块文档、更新快照或归档删卡、跑通检查与测试后自动 `git commit` |
+| [`frond-init`](./skills/frond-init/SKILL.md) | 空白新项目初始化 | `[--lang en\|zh]` *（默认 `en`）* | 落盘固定模板骨架与零副作用提醒钩子 + 原地填充槽位 + 初始化水位线并过守卫 |
+| [`frond-adopt`](./skills/frond-adopt/SKILL.md) | 存量老项目接入 | `[--lang en\|zh]` *（默认 `en` 或沿用原语言）* | 只读扫描代码 + 零覆盖落盘 + 生成高信号模块规范（原则/坑点/验证） |
+| [`wrap`](./skills/wrap/SKILL.md) | 随时记忆整理与收尾 | `[--no-commit]` | 水位线驱动（脱 Git 可用，单/多并行会话或定时均可）：清 `scratch/`、算上次整理以来的全部增量、提炼并主动裁剪矛盾记忆、核对 `tasks/active/` 删卡归档、过门禁推进水位线并自适应收尾 |
 
 ---
 
@@ -146,7 +147,7 @@ Agent 写的一次性 `demo_test.py`、`tmp_probe.js` 常遗留在根目录和 `
 
 ```bash
 npm run sync   # 修改 core/ 后同步全部技能与示例脚本
-npm test       # 运行端到端测试（同步一致性 / EN·ZH 零 AI 初始化 / 老项目接入 / 守卫红绿 / 示例校验）
+npm test       # 运行端到端测试（同步一致性 / EN·ZH 初始化与接入 / 守卫红绿 / Git 与无 Git 水位线 / 编辑前提醒钩子 / 示例校验）
 ```
 
 License: [MIT](./LICENSE)

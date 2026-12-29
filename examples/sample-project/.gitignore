@@ -1,2 +1,3 @@
-# LiteSpec ephemeral scratchpad (throwaway demos, probes, debug outputs)
+# frond ephemeral scratchpad & local wrap watermark
 scratch/
+tasks/.frond-state.json

@@ -1,18 +1,15 @@
-# Module Fact-Base: {{MODULE_TITLE}} (`src/{{MODULE_SLUG}}/`)
+# Module Spec: {{MODULE_TITLE}} (`src/{{MODULE_SLUG}}/`)
 
-## 1. Purpose & Current State
+## 1. Scope & Seam
 - **Status**: `planned`
-- **Responsibility**: <!-- FILL: 1-2 sentences stating this module's single responsibility -->
+- **Responsibility**: <!-- FILL: 1 sentence stating this module's single responsibility -->
+- **Key Seam**: <!-- FILL: public contract/boundary callers rely on (omit internals & full function lists) -->
 
-## 2. Public Interface & Seams
-- <!-- FILL: public functions, CLI, schemas, or invariants callers must know (omit internals) -->
+## 2. Invariants & Principles (Not Obvious From Code)
+- <!-- FILL: hard product, design, or security rules an agent must never break -->
 
-## 3. Constraints & Gotchas
-- <!-- FILL: non-obvious edge cases, timezone/encoding/config traps not visible from signatures -->
+## 3. Known Gotchas & Traps
+- <!-- FILL: non-obvious edge cases, timezone/encoding/concurrency/config traps -->
 
-## 4. Dependencies
-- **Upstream**: <!-- FILL: upstream modules or core libraries -->
-- **Downstream Callers**: <!-- FILL: who calls this module -->
-
-## 5. Verification Command
-- `<!-- FILL: module test command, e.g. node scripts/check_context.mjs -->`
+## 4. Verification
+- `<!-- FILL: exact verification command & what "green" means, e.g. npm test -->`

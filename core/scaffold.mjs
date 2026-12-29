@@ -51,8 +51,12 @@ const DEFAULT_ROOT_FILES = new Set([
   "README.zh-CN.md",
   "LICENSE",
   "CHANGELOG.md",
+  "CONTRIBUTING.md",
+  "SECURITY.md",
   "Makefile",
+  "justfile",
   "Dockerfile",
+  ".dockerignore",
   "docker-compose.yml",
   "docker-compose.yaml",
   "package.json",
@@ -62,10 +66,14 @@ const DEFAULT_ROOT_FILES = new Set([
   "yarn.lock",
   "bun.lock",
   "bun.lockb",
+  "turbo.json",
+  "nx.json",
   "tsconfig.json",
   "jsconfig.json",
   "vite.config.ts",
   "vite.config.js",
+  "vitest.config.ts",
+  "vitest.config.js",
   "next.config.ts",
   "next.config.mjs",
   "next.config.js",
@@ -82,6 +90,9 @@ const DEFAULT_ROOT_FILES = new Set([
   "build.gradle.kts",
   "settings.gradle",
   "CMakeLists.txt",
+  ".tool-versions",
+  "mise.toml",
+  ".mise.toml",
 ]);
 
 const DEFAULT_ROOT_DIRS = new Set([
@@ -94,7 +105,10 @@ const DEFAULT_ROOT_DIRS = new Set([
   ".agents",
   ".pi",
   ".claude",
+  ".codex",
   ".cursor",
+  ".opencode",
+  ".gemini",
   ".pytest_cache",
   ".ruff_cache",
   ".mypy_cache",
@@ -135,7 +149,7 @@ const DEFAULT_ROOT_DIRS = new Set([
 ]);
 
 const TEMP_NAME_RE =
-  /^(?:demo|tmp|temp|debug|scratch|playground|test_tmp)[._-]|(?:_bak|_old|_tmp|\.tmp|\.bak)$/i;
+  /^(?:demo|tmp|temp|debug|scratch|playground|probe|test_tmp)[._-]|(?:_bak|_old|_tmp|\.tmp|\.bak|\.orig)$/i;
 
 function sanitizeSlug(raw) {
   return raw
@@ -171,23 +185,70 @@ function writeIfAllowed(targetPath, content, force, report) {
   report.created.push(targetPath);
 }
 
-function ensureScratchGitignore(targetRoot, report) {
+function ensureGitignoreEntries(targetRoot, report) {
   const gitignorePath = path.join(targetRoot, ".gitignore");
-  const block = "\n# frond ephemeral scratchpad (throwaway demos, probes, debug outputs)\nscratch/\n";
+  const required = ["scratch/", "tasks/.frond-state.json"];
   if (!fs.existsSync(gitignorePath)) {
-    fs.writeFileSync(gitignorePath, block.trimStart(), "utf8");
+    const content =
+      "# frond ephemeral scratchpad & local wrap watermark\nscratch/\ntasks/.frond-state.json\n";
+    fs.writeFileSync(gitignorePath, content, "utf8");
     report.created.push(gitignorePath);
     return;
   }
   const existing = fs.readFileSync(gitignorePath, "utf8");
-  const hasScratch = existing
-    .replace(/\r\n/g, "\n")
-    .split("\n")
-    .some((line) => line.trim() === "scratch/" || line.trim() === "scratch");
-  if (!hasScratch) {
+  const lines = new Set(
+    existing
+      .replace(/\r\n/g, "\n")
+      .split("\n")
+      .map((line) => line.trim())
+  );
+  const missing = required.filter((entry) => !lines.has(entry) && !lines.has(entry.replace(/\/$/, "")));
+  if (missing.length > 0) {
+    const block = `\n# frond ephemeral scratchpad & local wrap watermark\n${missing.join("\n")}\n`;
     fs.writeFileSync(gitignorePath, `${existing.replace(/\s*$/, "")}\n${block}`, "utf8");
     report.updated.push(gitignorePath);
   }
+}
+
+function ensureClaudePreEditHook(targetRoot, report) {
+  const settingsPath = path.join(targetRoot, ".claude", "settings.json");
+  const hookCommand = "node scripts/check_context.mjs --hook-pre-edit";
+  const hookEntry = {
+    matcher: "Edit|Write",
+    hooks: [{ type: "command", command: hookCommand }],
+  };
+
+  if (!fs.existsSync(settingsPath)) {
+    fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
+    const fresh = { hooks: { PreToolUse: [hookEntry] } };
+    fs.writeFileSync(settingsPath, `${JSON.stringify(fresh, null, 2)}\n`, "utf8");
+    report.created.push(settingsPath);
+    return;
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(fs.readFileSync(settingsPath, "utf8"));
+  } catch {
+    report.skipped.push(settingsPath);
+    return;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    report.skipped.push(settingsPath);
+    return;
+  }
+
+  const serialized = JSON.stringify(parsed);
+  if (serialized.includes("--hook-pre-edit")) {
+    report.skipped.push(settingsPath);
+    return;
+  }
+
+  if (!parsed.hooks || typeof parsed.hooks !== "object") parsed.hooks = {};
+  if (!Array.isArray(parsed.hooks.PreToolUse)) parsed.hooks.PreToolUse = [];
+  parsed.hooks.PreToolUse.push(hookEntry);
+  fs.writeFileSync(settingsPath, `${JSON.stringify(parsed, null, 2)}\n`, "utf8");
+  report.updated.push(settingsPath);
 }
 
 function detectExtraRootEntries(targetRoot) {
@@ -309,7 +370,6 @@ export function runScaffold({
     force,
     report
   );
-  writeIfAllowed(path.join(targetRoot, "tasks", "BOARD.md"), readLang("BOARD.md"), force, report);
 
   const specTpl = readLang("spec.md");
   for (const slug of cleanModules) {
@@ -322,7 +382,8 @@ export function runScaffold({
   }
 
   fs.mkdirSync(path.join(targetRoot, "tasks", "active"), { recursive: true });
-  ensureScratchGitignore(targetRoot, report);
+  ensureGitignoreEntries(targetRoot, report);
+  ensureClaudePreEditHook(targetRoot, report);
 
   return report;
 }
