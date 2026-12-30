@@ -63,6 +63,8 @@ test("skills/ copies are byte-identical to core/, frond-adopt is removed, and YA
 
   for (const name of ["frond-init", "frond-prune", "frond-review"]) {
     const text = fs.readFileSync(path.join(ROOT, "skills", name, "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
+    const lineCount = text.replace(/\n$/, "").split("\n").length;
+    assert.ok(lineCount <= 60, `skills/${name}/SKILL.md exceeds 60-line managed budget (${lineCount} lines)`);
     const fm = text.split("---", 3)[1] || "";
     assert.match(fm, /disable-model-invocation:\s*true/);
     for (const line of fm.trim().split("\n")) {
@@ -73,6 +75,12 @@ test("skills/ copies are byte-identical to core/, frond-adopt is removed, and YA
       }
     }
   }
+
+  // Verify frond-prune carries pre-flight initialization guard against uninitialized repos
+  const pruneSkill = fs.readFileSync(path.join(ROOT, "skills", "frond-prune", "SKILL.md"), "utf8");
+  assert.match(pruneSkill, /Pre-Flight Initialization Guard/);
+  assert.match(pruneSkill, /scripts\/check_context\.mjs/);
+  assert.match(pruneSkill, /\/frond-init/);
 });
 
 test("zero-question Day-0 sprout (--mode auto on empty EN & ZH dirs) passes immediately with minimal files", () => {

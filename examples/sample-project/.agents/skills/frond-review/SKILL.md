@@ -33,7 +33,7 @@ Break sunk-cost bias and "yes-man" blind spots by delegating review to a **zero-
      - `agy`: `agy -p "<short-prompt>" --mode plan --disable-slash-commands`
    - **Runtime fallback**: if an external CLI exits non-zero (unauthenticated, expired token, rate limit, or sandbox restriction), print 1 short notice and fall back automatically to a fresh read-only subagent.
 3. **Objective Handoff Iron Law (No Self-Defense)**:
-   - Pass **ONLY objective inputs**: (a) `AGENTS.md` (principles, taste, threat boundaries) + touched `docs/specs/*.md`; (b) target files / diff / plan + original requirement; (c) the skeptical rubric below.
+   - Pass **ONLY objective inputs**: (a) `AGENTS.md` (principles, taste, threat boundaries) + touched `docs/specs/*.md` (or existing project README / `CLAUDE.md` when invoked in a non-frond repo); (b) target files / diff / plan + original requirement; (c) the skeptical rubric below.
    - **NEVER** include main-session conversation logs, excuses, or leading conclusions.
    - **Skeptical Rubric**: *"Act as a cold, skeptical external reviewer. Read-only — modify nothing. Hunt for real bugs, missed requirements, violated product taste or threat boundaries, unnecessary complexity, and broken Meta-Context loops. Omit cosmetic nitpicks. Group findings into: Must Fix / Worth Discussing / Verified OK."*
 4. **Report & Loop Guard**:

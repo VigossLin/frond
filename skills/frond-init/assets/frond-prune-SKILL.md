@@ -8,6 +8,14 @@ disable-model-invocation: true
 
 Run anytime — after a single task, parallel multi-agent sessions, or a cloud/CI routine. Works with **or without Git** (falls back to `Frond-Prune: true` Git trailers in stateless cloud sandboxes). Write updates in the repo's doc language. Flags: `--no-commit`, `--audit` (force deep reset-audit), `--gc-all` (force full `scratch/` wipe when solo).
 
+0. **Pre-Flight Initialization Guard (Never Mutate Uninitialized Repos)**:
+   - Check whether `scripts/check_context.mjs` exists in the workspace root BEFORE cleaning, editing, or deleting anything.
+   - If missing: **STOP immediately** (zero file changes, zero `scratch/` cleanup, never improvise manual pruning or ad-hoc docs).
+     - Interactive session → ask concisely in the user's language:
+       - EN: `🌿 This workspace is not initialized with frond yet (no files were touched).` / `- Run non-destructive /frond-init now to set up the context system first? (business code stays untouched)`
+       - ZH: `🌿 当前目录尚未接入 frond（未改动任何文件）` / `- 是否需要先无损执行 /frond-init 建立上下文体系？（不改动业务代码）`
+       - If the user confirms, run the standard `/frond-init` workflow; if declined, stop cleanly.
+     - Unattended / cloud routine → exit safely with a 1-line notice to run `/frond-init` first.
 1. **Safe Cleanup & Incremental Diff**:
    - Run `node scripts/check_context.mjs --gc --diff` (preserves `<60m` active `scratch/` probes from concurrent agents; add `--gc-all` only when certain no parallel session is using `scratch/`).
    - Review changed files, affected module specs, pending `tasks/inbox/*.md` notes, active cards, growth hints, and any `AUDIT DUE` banner.
