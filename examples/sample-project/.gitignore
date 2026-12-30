@@ -1,3 +1,4 @@
-# frond ephemeral scratchpad & local wrap watermark
+# frond ephemeral scratchpad, local watermark & personal overrides
 scratch/
 tasks/.frond-state.json
+CLAUDE.local.md

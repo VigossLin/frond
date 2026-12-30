@@ -1,37 +1,39 @@
 ---
 name: frond-init
-description: Initialize a greenfield repository with frond locked templates (--lang en default, --lang zh for Chinese) and strict slot-filling.
+description: Zero-question unified initializer — auto-detects new project (minimal sprout), existing codebase (non-destructive adopt), or existing frond repo (in-place upgrade) with --lang en|zh.
 disable-model-invocation: true
 ---
 
-# Initialize a New Project (`frond-init`)
+# Unified Context Bootstrap & Upgrade (`frond-init`)
 
-Bootstrap a blank or new repository with **frond's locked deterministic template skeleton** (`AGENTS.md`, `CLAUDE.md`, `GLOSSARY.md`, `docs/architecture.md`, `docs/specs/<mod>.md`, `tasks/active/`, `scripts/check_context.mjs`, `.agents/skills/wrap/SKILL.md`, and zero-side-effect `.claude/settings.json` pre-edit spec hint hook).
-
-**Anti-Drift Principle**: NEVER invent your own document layout or rewrite the frond rules from scratch. Stamp out the locked template first via `scaffold.mjs`, then ONLY fill the `<!-- FILL: ... -->` slots in place.
+Zero-question setup for **any** workspace: auto-detects new projects, existing codebases, and frond upgrades via one single command.
 
 ## Language Selection (`--lang`)
 
-- Parse `--lang en` or `--lang zh` from the user's invocation arguments.
-- **Default when omitted**: `--lang en` (English).
-- All generated templates, slot values, and follow-up questions follow the selected `--lang`.
+- Honor explicit `--lang en` or `--lang zh`. When omitted, default to `--lang en`, or match `--lang zh` if existing repo docs or user prompt are clearly Chinese.
 
 ## Steps
 
-1. **Gather Minimal Project Inputs (Single Lightweight Round)**: If the user ran bare `frond-init` (or `frond-init --lang zh`) without a project description, ask once concisely (in the selected `--lang`) for:
-   - Project name & 1-sentence goal
-   - Primary language / tech stack
-   - 2–5 initial module slugs (e.g. `api,storage`; if the user hasn't decided yet, propose a sensible 2–4 module split for quick confirmation)
-2. **Stamp Out the Locked Template Skeleton**: Run the bundled script relative to this skill directory:
-   ```bash
-   node <skill-dir>/scripts/scaffold.mjs . --mode init --lang <en|zh> --modules <m1,m2,...> --name <project-name>
-   ```
-3. **Strict In-Place Slot Filling Only**:
-   - Replace every `<!-- FILL: ... -->` marker across `AGENTS.md`, `GLOSSARY.md`, `docs/architecture.md`, and each `docs/specs/<mod>.md` with concise, concrete facts (focus specs on invariants, gotchas, and verification — never mirror raw code).
-   - **Keep all section headings, tables, and the 6 frond rules verbatim** (no freestyle restructuring or fluff).
-   - Append stack-specific ignore entries to `.gitignore` (e.g., `node_modules/`, `.venv/`, `target/`).
-4. **Verify Zero Leftover Slots & Green Guard**:
-   - Run `node scripts/check_context.mjs --gc --mark-wrapped` until `FROND CONTEXT CHECK PASSED` (this enforces zero leftover `<!-- FILL:` slots and initializes the wrap watermark).
-   - Report created files cleanly (works both with and without Git; if in a Git repo, ask whether to make the initial commit).
-
-**Done when**: Every `<!-- FILL: ... -->` slot is filled without altering the locked template structure, and `node scripts/check_context.mjs --mark-wrapped` passes cleanly.
+1. **Silent Workspace Inspection (Zero Questions)**:
+   - Inspect root read-only: **new project (`init`)** = empty or bare boilerplate only (no business code); **existing codebase (`adopt`)** = real business code without frond; **upgrade (`upgrade`)** = `scripts/check_context.mjs` or frond rules already present.
+2. **Execute Deterministic Scaffolder**:
+   - **New project (`init`)** — ask ZERO questions about idea, stack, modules, or taste (Meta-Context grows docs organically):
+     ```bash
+     node <skill-dir>/scripts/scaffold.mjs . --mode init --lang <en|zh>
+     ```
+   - **Existing codebase (`adopt`)** — scan read-only to identify real modules (0–6), code paths, test command, and non-obvious invariants/gotchas (zero edits to business code), then run (omit `--modules` if 0):
+     ```bash
+     node <skill-dir>/scripts/scaffold.mjs . --mode adopt --lang <en|zh> [--modules m1,m2] --name <project-name>
+     ```
+     Fill all `<!-- FILL: ... -->` slots from verified source code (update YAML `paths:` & `status: production` in specs). If `AGENTS.md` already existed, merge frond's index & Meta-Rules into it (`<= 80` lines) while preserving existing rules. If `CLAUDE.md` already existed without `@AGENTS.md`, fold its durable rules into `AGENTS.md` (`<= 80` lines) and replace `CLAUDE.md` with the 3-line `@AGENTS.md` pointer.
+   - **Upgrade (`upgrade`)** — refresh engine & skills while preserving user docs and root whitelists:
+     ```bash
+     node <skill-dir>/scripts/scaffold.mjs . --mode upgrade --lang <en|zh>
+     ```
+     Inspect existing `AGENTS.md` and gently add missing v0.3 Meta-Rules (`[why: ...; YYYY-MM]`, `tasks/inbox/`, code-guardrails-first, `paths:`/`status:` spec sync, `frond-review`, `frond-prune`) without erasing user content.
+3. **Sync Native Rules, Verify & Report Minimally**:
+   - Run `node scripts/check_context.mjs --sync-rules --mark-pruned` until `FROND CONTEXT CHECK PASSED`.
+   - Output **ONLY** a minimal 2–3 line status log in the chosen language (no tutorials or fluff):
+     - New: `🌿 Status: New project 🆕` / `- Minimalist context foundation: initialized ✅` *(ZH: `🌿 项目现状：新项目 🆕` / `- 极简上下文地基：已建立 ✅`)*
+     - Existing: `🌿 Status: Existing codebase ♻️` / `- Codebase read-only scan: done ✅` / `- Context system adopted (business code untouched): done ✅` *(ZH: `🌿 项目现状：已有代码库 ♻️` / `- 代码库只读扫描：已完成 ✅` / `- 上下文体系接入：已建立（未改动业务代码）✅`)*
+     - Upgrade: `🌿 Status: Existing frond workspace ⬆️` / `- Engine & Meta-Context upgraded (existing memory preserved): done ✅` *(ZH: `🌿 项目现状：已接入 frond ⬆️` / `- 引擎与元规则升级：已完成（原有记忆已完整保留）✅`)*

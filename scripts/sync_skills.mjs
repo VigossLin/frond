@@ -19,22 +19,24 @@ const CHECK_ONLY = process.argv.includes("--check");
 
 const LANG_TEMPLATES = ["AGENTS.md", "CLAUDE.md", "GLOSSARY.md", "architecture.md", "spec.md"];
 
-const SYNC_PAIRS = [];
-for (const skill of ["frond-init", "frond-adopt"]) {
-  SYNC_PAIRS.push(["core/scaffold.mjs", `skills/${skill}/scripts/scaffold.mjs`]);
-  for (const shared of ["check_context.mjs", "wrap-SKILL.md"]) {
-    SYNC_PAIRS.push([`core/assets/${shared}`, `skills/${skill}/assets/${shared}`]);
-  }
-  for (const lang of ["en", "zh"]) {
-    for (const tpl of LANG_TEMPLATES) {
-      SYNC_PAIRS.push([`core/assets/${lang}/${tpl}`, `skills/${skill}/assets/${lang}/${tpl}`]);
-    }
+const SYNC_PAIRS = [
+  ["core/scaffold.mjs", "skills/frond-init/scripts/scaffold.mjs"],
+  ["core/assets/check_context.mjs", "skills/frond-init/assets/check_context.mjs"],
+  ["core/assets/frond-prune-SKILL.md", "skills/frond-init/assets/frond-prune-SKILL.md"],
+  ["core/assets/frond-review-SKILL.md", "skills/frond-init/assets/frond-review-SKILL.md"],
+  ["core/assets/frond-prune-SKILL.md", "skills/frond-prune/SKILL.md"],
+  ["core/assets/frond-review-SKILL.md", "skills/frond-review/SKILL.md"],
+  ["core/assets/check_context.mjs", "examples/sample-project/scripts/check_context.mjs"],
+  ["core/assets/en/CLAUDE.md", "examples/sample-project/CLAUDE.md"],
+  ["core/assets/frond-prune-SKILL.md", "examples/sample-project/.agents/skills/frond-prune/SKILL.md"],
+  ["core/assets/frond-review-SKILL.md", "examples/sample-project/.agents/skills/frond-review/SKILL.md"],
+];
+
+for (const lang of ["en", "zh"]) {
+  for (const tpl of LANG_TEMPLATES) {
+    SYNC_PAIRS.push([`core/assets/${lang}/${tpl}`, `skills/frond-init/assets/${lang}/${tpl}`]);
   }
 }
-SYNC_PAIRS.push(["core/assets/wrap-SKILL.md", "skills/wrap/SKILL.md"]);
-SYNC_PAIRS.push(["core/assets/check_context.mjs", "examples/sample-project/scripts/check_context.mjs"]);
-SYNC_PAIRS.push(["core/assets/en/CLAUDE.md", "examples/sample-project/CLAUDE.md"]);
-SYNC_PAIRS.push(["core/assets/wrap-SKILL.md", "examples/sample-project/.agents/skills/wrap/SKILL.md"]);
 
 const drifted = [];
 let synced = 0;
@@ -65,5 +67,5 @@ if (CHECK_ONLY) {
   }
   console.log(`SKILL SYNC CHECK PASSED (${SYNC_PAIRS.length} synced file pairs verified).`);
 } else {
-  console.log(`Synced ${synced} file(s) across skills/ (${SYNC_PAIRS.length} total managed pairs).`);
+  console.log(`Synced ${synced} file(s) across skills/ and examples/ (${SYNC_PAIRS.length} total managed pairs).`);
 }

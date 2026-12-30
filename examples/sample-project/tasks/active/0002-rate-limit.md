@@ -15,10 +15,10 @@ Add configurable per-IP in-memory token-bucket rate limiting (default 30 req/min
 ## Acceptance Criteria
 - [x] Implement zero-dependency token-bucket middleware with injectable clock.
 - [ ] Add boundary unit tests (burst allow, 429 throttle, refill recovery) and pass full test suite.
-- [ ] Update `docs/specs/api.md` with 429 behavior and close cleanly via `wrap`.
+- [ ] Update `docs/specs/api.md` with 429 behavior and close cleanly via `frond-prune`.
 
 ## Current Snapshot & Next Step (Overwrite; Never Append Diary)
 - **Updated**: 2026-12-27
 - **Completed & Verified**: Core token-bucket logic and basic allow tests green.
-- **Next Session First Step**: Add `Retry-After` header assertions and clock-advance tests, update `docs/specs/api.md`, then run `wrap`.
+- **Next Session First Step**: Add `Retry-After` header assertions and clock-advance tests, update `docs/specs/api.md`, then run `frond-prune`.
 - **Blockers**: None.
